@@ -442,7 +442,11 @@ function accountView(
   };
 }
 
-const DRIVER_LABELS: Record<string, string> = { claudeAgent: "Anthropic", codex: "OpenAI" };
+const DRIVER_LABELS: Record<string, string> = {
+  claudeAgent: "Anthropic",
+  codex: "OpenAI",
+  antigravity: "Antigravity",
+};
 const DRIVER_ORDER = Object.keys(DRIVER_LABELS);
 
 function driverRank(driver: string): number {

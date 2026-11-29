@@ -551,4 +551,32 @@ describe("makeModelproxyApi.redeemResetCredit", () => {
       expect(failure.detail).toContain("bad kind");
     }),
   );
+
+  it("maps antigravity accounts onto the antigravity driver", () => {
+    const status = decodeStatus({
+      ...raw,
+      accounts: [
+        ...raw.accounts,
+        {
+          name: "gemini-pro",
+          type: "oauth",
+          provider: "antigravity",
+          current: false,
+          disabled: false,
+          util5h: 0.2,
+          has5h: true,
+          reset5h: iso(2 * 3_600_000),
+          util7d: 0.35,
+          has7d: true,
+          reset7d: iso(72 * 3_600_000),
+          spendUsd: 0,
+          inflight: 0,
+        },
+      ],
+    });
+    const mapped = mapModelproxyStatus(status, { checkedAt: iso(0), nowMs: now });
+    const gemini = mapped.accounts.find((a) => a.id === "gemini-pro");
+    expect(gemini?.driver).toBe("antigravity");
+    expect(gemini?.usageLimits.windows.map((w) => w.kind)).toEqual(["session", "weekly"]);
+  });
 });
