@@ -43,12 +43,14 @@ import {
   antigravityAuthConfigIssue,
   antigravityAuthLabel,
   antigravityAuthUsesBrowser,
+  antigravityUsesCustomEndpoint,
   buildAntigravityAcpSpawnInput,
   isAntigravitySignInRequiredError,
   prepareAntigravityProfile,
   resolveAntigravityInstanceDirectories,
   type AntigravityAuthConfig,
 } from "../antigravityAuthSupport.ts";
+import { acquireAntigravityIrisBridge } from "../antigravityIrisBridge.ts";
 import {
   antigravityModelOptions,
   antigravitySessionMode,
@@ -161,6 +163,8 @@ export const AntigravityDriver: ProviderDriver<
       apiKey: settingsSecretLiteral(settings.apiKey),
       gcpProject: settings.gcpProject,
       gcpLocation: settings.gcpLocation,
+      cloudCodeEndpoint: settings.cloudCodeEndpoint,
+      authCommand: settings.authCommand,
     };
     const authConfigIssue = antigravityAuthConfigIssue(auth);
     const processEnvironment = yield* mergeProviderInstanceEnvironment(environment);
@@ -298,6 +302,25 @@ export const AntigravityDriver: ProviderDriver<
               ),
             ),
       );
+      let resolvedEndpoint = auth.cloudCodeEndpoint?.trim() || undefined;
+      if (resolvedEndpoint && auth.authCommand?.trim()) {
+        const bridge = yield* acquireAntigravityIrisBridge({
+          upstreamEndpoint: resolvedEndpoint,
+          authCommand: auth.authCommand,
+          env: baseEnv,
+        }).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ProviderSetupError({
+                instanceId,
+                operation: "start",
+                detail: cause.message,
+                cause,
+              }),
+          ),
+        );
+        resolvedEndpoint = bridge.endpoint;
+      }
       return {
         executable,
         spawn: buildAntigravityAcpSpawnInput({
@@ -307,6 +330,7 @@ export const AntigravityDriver: ProviderDriver<
           baseEnv,
           auth,
           runtimeTempDirectory,
+          ...(resolvedEndpoint ? { cloudCodeEndpoint: resolvedEndpoint } : {}),
         }),
       };
     });
@@ -424,7 +448,9 @@ export const AntigravityDriver: ProviderDriver<
     const codeLogin = Effect.fn("AntigravityDriver.codeLogin")(function* (input: {
       readonly onAuthorizationUrl: (url: string) => Effect.Effect<void, AcpErrors.AcpError>;
     }) {
-      if (auth.authMethod !== "oauth-personal") return undefined;
+      if (auth.authMethod !== "oauth-personal" || antigravityUsesCustomEndpoint(auth)) {
+        return undefined;
+      }
       const cwd = yield* fileSystem
         .makeTempDirectoryScoped({ prefix: "lathe-antigravity-login-" })
         .pipe(
@@ -533,7 +559,7 @@ export const AntigravityDriver: ProviderDriver<
           Effect.andThen(publishCatalog(started, runtime)),
         ),
       onSignedOut: Effect.suspend(() => provider.onSignedOut),
-      usesBrowser: antigravityAuthUsesBrowser(auth.authMethod),
+      usesBrowser: antigravityAuthUsesBrowser(auth.authMethod, auth.cloudCodeEndpoint),
       codeLogin,
     });
 
@@ -579,6 +605,7 @@ export const AntigravityDriver: ProviderDriver<
     const usage = yield* makeAntigravityUsageProbe({
       profileDirectory,
       authMethod: auth.authMethod,
+      ...(auth.cloudCodeEndpoint ? { cloudCodeEndpoint: auth.cloudCodeEndpoint } : {}),
     }).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
@@ -591,7 +618,10 @@ export const AntigravityDriver: ProviderDriver<
       probe,
       probeUsage: usage.probe,
       clearUsage: usage.clear,
-      auth: { type: auth.authMethod, label: antigravityAuthLabel(auth.authMethod) },
+      auth: {
+        type: antigravityUsesCustomEndpoint(auth) ? "custom-endpoint" : auth.authMethod,
+        label: antigravityAuthLabel(auth.authMethod, auth.cloudCodeEndpoint),
+      },
       ...(rememberedRuntimeModes ? { rememberedRuntimeModes } : {}),
       rememberRuntimeModes: (modes) =>
         writeFileStringAtomically({

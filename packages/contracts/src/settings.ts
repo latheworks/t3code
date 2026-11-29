@@ -1110,12 +1110,43 @@ export const AntigravitySettings = makeProviderSettingsSchema(
         providerSettingsForm: { placeholder: "Automatic", clearWhenEmpty: "persist" },
       }),
     ),
+    cloudCodeEndpoint: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Custom CCPA endpoint",
+        description:
+          "Optional proxy endpoint such as https://iris.ainslies.us/antigravity. Leave empty for Google's default.",
+        providerSettingsForm: {
+          placeholder: "https://iris.ainslies.us/antigravity",
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
+    authCommand: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Bearer token command",
+        description:
+          "Command that prints a bearer token for the custom endpoint, such as fleet iris-token.",
+        providerSettingsForm: { placeholder: "fleet iris-token", clearWhenEmpty: "omit" },
+      }),
+    ),
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
   },
-  { order: ["authMethod", "apiKey", "gcpProject", "gcpLocation", "binaryPath"] },
+  {
+    order: [
+      "authMethod",
+      "apiKey",
+      "gcpProject",
+      "gcpLocation",
+      "binaryPath",
+      "cloudCodeEndpoint",
+      "authCommand",
+    ],
+  },
 );
 export type AntigravitySettings = typeof AntigravitySettings.Type;
 

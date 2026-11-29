@@ -47,6 +47,18 @@ const ProfileSettingsFile = Schema.Struct({
   ),
 });
 const encodeProfileSettings = Schema.encodeSync(Schema.fromJsonString(ProfileSettingsFile));
+const SentinelTokenFile = Schema.Struct({
+  token: Schema.Struct({
+    access_token: Schema.String,
+    token_type: Schema.String,
+    refresh_token: Schema.String,
+    expiry: Schema.String,
+    expires_in: Schema.Number,
+  }),
+  auth_method: Schema.String,
+  id_token_email: Schema.String,
+});
+const encodeSentinelToken = Schema.encodeSync(Schema.fromJsonString(SentinelTokenFile));
 const isAcpRequestError = Schema.is(AcpErrors.AcpRequestError);
 const isAcpTransportError = Schema.is(AcpErrors.AcpTransportError);
 
@@ -87,6 +99,8 @@ export interface AntigravityAuthConfig {
   readonly apiKey: string;
   readonly gcpProject: string;
   readonly gcpLocation: string;
+  readonly cloudCodeEndpoint?: string;
+  readonly authCommand?: string;
 }
 
 const ANTIGRAVITY_PERSONAL_AUTH: AntigravityAuthConfig = {
@@ -96,11 +110,25 @@ const ANTIGRAVITY_PERSONAL_AUTH: AntigravityAuthConfig = {
   gcpLocation: "",
 };
 
-export function antigravityAuthUsesBrowser(authMethod: AntigravityAuthMethod): boolean {
+export function antigravityUsesCustomEndpoint(
+  auth: Pick<AntigravityAuthConfig, "cloudCodeEndpoint">,
+): boolean {
+  return Boolean(auth.cloudCodeEndpoint?.trim());
+}
+
+export function antigravityAuthUsesBrowser(
+  authMethod: AntigravityAuthMethod,
+  cloudCodeEndpoint?: string,
+): boolean {
+  if (cloudCodeEndpoint?.trim()) return false;
   return authMethod === "oauth-personal" || authMethod === "oauth-business";
 }
 
-export function antigravityAuthLabel(authMethod: AntigravityAuthMethod): string {
+export function antigravityAuthLabel(
+  authMethod: AntigravityAuthMethod,
+  cloudCodeEndpoint?: string,
+): string {
+  if (cloudCodeEndpoint?.trim()) return "Custom proxy endpoint";
   switch (authMethod) {
     case "oauth-personal":
       return "Google account";
@@ -114,6 +142,21 @@ export function antigravityAuthLabel(authMethod: AntigravityAuthMethod): string 
 }
 
 export function antigravityAuthConfigIssue(auth: AntigravityAuthConfig): string | null {
+  const endpoint = auth.cloudCodeEndpoint?.trim() ?? "";
+  if (endpoint) {
+    try {
+      const parsed = new URL(endpoint);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return "Custom CCPA endpoint must be an http:// or https:// URL.";
+      }
+    } catch {
+      return "Custom CCPA endpoint must be a valid http:// or https:// URL.";
+    }
+    return null;
+  }
+  if (auth.authCommand?.trim()) {
+    return "Set a Custom CCPA endpoint to use a bearer token command.";
+  }
   switch (auth.authMethod) {
     case "oauth-personal":
       return null;
@@ -478,6 +521,28 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
         authSupportError("The Antigravity profile settings could not be written."),
       ),
     );
+  if (antigravityUsesCustomEndpoint(auth)) {
+    // Seed a non-expiring sentinel token so `agy acp` skips Google OAuth and sends every
+    // CCPA request to `--cloud_code_endpoint`, where the proxy bridge injects real credentials.
+    const sentinelToken = `${encodeSentinelToken({
+      token: {
+        access_token: "lathe-proxy-sentinel",
+        token_type: "Bearer",
+        refresh_token: "lathe-proxy-sentinel",
+        expiry: "2099-01-01T00:00:00Z",
+        expires_in: 3600,
+      },
+      auth_method: "consumer",
+      id_token_email: "proxy@lathe.local",
+    })}\n`;
+    yield* fs
+      .writeFileString(path.join(acpDirectory, "antigravity-oauth-token"), sentinelToken)
+      .pipe(
+        Effect.mapError(() =>
+          authSupportError("The Antigravity proxy token placeholder could not be written."),
+        ),
+      );
+  }
   yield* linkAntigravityUserConfig({ profileDirectory: geminiHome, userHome, platform });
   if (platform === "win32") {
     yield* copyAntigravityUserConfigFiles({ profileDirectory: geminiHome, userHome });
@@ -492,7 +557,9 @@ export function buildAntigravityAcpSpawnInput(input: {
   readonly baseEnv?: NodeJS.ProcessEnv;
   readonly auth?: AntigravityAuthConfig;
   readonly runtimeTempDirectory?: string;
+  readonly cloudCodeEndpoint?: string;
 }): AcpSessionRuntime.AcpSpawnInput {
+  const endpoint = input.cloudCodeEndpoint?.trim() || input.auth?.cloudCodeEndpoint?.trim() || "";
   return {
     command: input.installation.executablePath,
     args: [
@@ -502,6 +569,7 @@ export function buildAntigravityAcpSpawnInput(input: {
       "--app-data-dir",
       // The CLI joins this beneath gemini-dir, including when the value is absolute.
       "antigravity-acp",
+      ...(endpoint ? ["--cloud_code_endpoint", endpoint] : []),
     ],
     cwd: input.cwd,
     env: antigravityEnvironment(

@@ -141,6 +141,8 @@ function driverFor(provider: string): ProviderDriverKind | null {
       return ProviderDriverKind.make("claudeAgent");
     case "openai":
       return ProviderDriverKind.make("codex");
+    case "antigravity":
+      return ProviderDriverKind.make("antigravity");
     default:
       return null;
   }
