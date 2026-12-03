@@ -1294,8 +1294,8 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "kept-repo-slug",
     class: "kept",
     reason:
-      "The GitHub repo slug jamesainslie/t3code: installed desktops, the CLI updater and npm publishing are bound to it.",
-    token: /jamesainslie\/t3code/,
+      "The GitHub repo slug siliconarcana/t3code: installed desktops, the CLI updater and npm publishing are bound to it.",
+    token: /(?:jamesainslie|siliconarcana)\/t3code/,
   },
   {
     id: "wire-relay-package",
