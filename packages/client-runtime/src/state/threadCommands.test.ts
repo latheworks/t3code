@@ -454,6 +454,7 @@ describe("remote thread lifecycle commands", () => {
     ["setAutoSettle", { enabled: false }, { autoSettleDisabledAt: expect.any(Object) }],
     ["reorderPin", { orderKey: "b" }, { pinOrderKey: "b" }],
     ["setHighlight", {}, { highlightColor: "#ff8800" }],
+    ["setDoneHighlightMuted", {}, { doneHighlightMuted: true }],
     ["reorderActive", { orderKey: "b" }, { activeOrderKey: "b" }],
   ] as const;
 
@@ -493,6 +494,7 @@ describe("remote thread lifecycle commands", () => {
                 orderKey: "a",
                 snoozedUntil: "2099-01-01T00:00:00.000Z",
                 color: "#ff8800",
+                muted: true,
                 ...input,
               },
             }),

@@ -250,6 +250,8 @@ import {
 } from "./sidebar/routeReveal";
 // Fork: roadmap.
 import { useRoadmapThreadActions } from "./roadmap/useRoadmapThreadActions";
+// Fork: done-highlight mute.
+import { useDoneHighlightMuteActions } from "../hooks/useForkDoneHighlightMute";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { titleRegenerationToast } from "./threadTitleRegenerationToast";
 import { copyThreadReference } from "../lib/copyThreadReference";
@@ -1034,6 +1036,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   } = useThreadActions();
   // Fork: roadmap.
   const { actions: roadmapActions, availability: roadmapAvailability } = useRoadmapThreadActions();
+  // Fork: done-highlight mute.
+  const doneHighlightMuteActions = useDoneHighlightMuteActions();
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
   });
@@ -2892,6 +2896,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               isRegeneratingTitle,
               isRunning: !threadRuntimeCanArchive(thread.runtime),
               hasCompletedRun: thread.latestRun?.completedAt != null,
+              // Fork: done-highlight mute.
+              doneHighlightMuted: thread.doneHighlightMuted === true,
               canShareWithGuest: appAtomRegistry.get(
                 canShareWithGuestAtom(threadRef.environmentId),
               ),
@@ -2908,6 +2914,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 dependencies: supportsDependencies,
                 // Fork: roadmap.
                 roadmap: roadmapAvailability.supported,
+                // Fork: done-highlight mute.
+                doneHighlightMute: capabilities?.threadDoneHighlightMute === true,
               },
               snoozePresets,
               // Fork: roadmap.
@@ -2930,6 +2938,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value))
         )
           return;
+        // Fork: done-highlight mute.
+        if (doneHighlightMuteActions.handleMenuAction(clicked.value, threadRef)) return;
         if (clicked.value.startsWith("highlight:") && clicked.value !== "highlight:default") {
           const entry = threadHighlightPalette[Number(clicked.value.slice("highlight:".length))];
           if (entry) attemptHighlight(threadRef, entry.color);

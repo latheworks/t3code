@@ -270,6 +270,22 @@ describe("resolveThreadListV2Status", () => {
       expect(threadHasUnseenCompletion(thread)).toBe(false);
     },
   );
+
+  // Fork: done-highlight mute.
+  it("does not present a done-highlight-muted thread's completion as unseen", () => {
+    const thread = presentThreadShell(
+      environmentId,
+      makeRawThreadShell({
+        latestRunId: RunId.make("run-muted"),
+        status: "completed",
+        latestRunCompletedAt: DateTime.makeUnsafe(NOW),
+        lastVisitedAt: DateTime.makeUnsafe("2026-06-01T23:59:00.000Z"),
+        doneHighlightMuted: true,
+      }),
+    );
+
+    expect(threadHasUnseenCompletion(thread)).toBe(false);
+  });
 });
 
 describe("threadListV2RowAccessibilityLabel", () => {

@@ -24,6 +24,7 @@ import {
   type ResolvedKeybindingsConfig,
   type ScopedThreadRef,
   type ThreadId,
+  isDoneHighlightMuted,
 } from "@lathe/contracts";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@lathe/contracts/settings";
 import type { AsyncResult } from "effect/reactivity";
@@ -699,6 +700,7 @@ type ThreadStatusInput = Pick<
   | "interactionMode"
   | "latestRun"
   | "runtime"
+  | "doneHighlightMuted"
 > & {
   lastVisitedAt?: string | null | undefined;
   pendingBackgroundTasks?: SidebarThreadSummary["pendingBackgroundTasks"] | undefined;
@@ -817,7 +819,7 @@ export function resolveThreadLastVisitedAt(
 }
 
 export function hasUnseenCompletion(thread: ThreadStatusInput): boolean {
-  if (!thread.latestRun?.completedAt) return false;
+  if (!thread.latestRun?.completedAt || isDoneHighlightMuted(thread)) return false;
   if (thread.latestRun.status === "interrupted" || thread.latestRun.status === "cancelled") {
     return false;
   }
