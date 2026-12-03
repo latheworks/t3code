@@ -125,6 +125,20 @@ Ask a quick side question about a thread without polluting its history. A side c
 
 Choose **Highlight** from a thread's menu to give its card a background color, so the threads you are watching stand out in the list. **Default** restores the plain card. On web and desktop, change the twelve colors and their menu labels under **Settings → Appearance → Custom colors → Highlight palette**; mobile offers the default twelve. A highlight stays through pinning, snoozing, and settling, and shows on every device connected to the same environment.
 
+## Stop a thread showing Done
+
+Some threads finish a turn often without needing you, such as one bound to a
+scheduled task that checks for new mail every few minutes. On web and desktop,
+choose **Don't highlight when done** from the thread's menu. Its finished turns
+then leave no Done highlight and send no completion notification, on any device.
+A small bell with a line through it marks the thread in the sidebar. You can
+still open and read it whenever you like.
+
+Failed runs, approvals, questions, and plans ready for review still show and
+notify as usual. **Mark unread** is hidden while the mute is on. Choose
+**Highlight when done** to turn it off. An agent can turn it on or off for you
+too.
+
 ## Wait on another thread
 
 When a thread is stuck on something you plan to fix elsewhere, choose **Start a thread to unblock this** from its menu. The new thread opens in the same project, and once you send its first message the original thread moves to the collapsed **Depends on** section. To wait on a thread that already exists, choose **Depends on…** and pick it; a thread can wait on several threads at once.

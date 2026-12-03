@@ -36,7 +36,12 @@ import {
   sortPinnedThreadsByOrderKey,
   sortSettledThreads,
 } from "@lathe/client-runtime/state/thread-sort";
-import { isListedThreadLineage, type EnvironmentId, type ProjectId } from "@lathe/contracts";
+import {
+  isDoneHighlightMuted,
+  isListedThreadLineage,
+  type EnvironmentId,
+  type ProjectId,
+} from "@lathe/contracts";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import type { MenuAction } from "@react-native-menu/menu";
 
@@ -284,10 +289,10 @@ export const THREAD_LIST_V2_SETTLED_INITIAL_COUNT = 10;
 export const THREAD_LIST_V2_SETTLED_PAGE_COUNT = 25;
 
 export function threadHasUnseenCompletion(
-  thread: Pick<EnvironmentThreadShell, "latestRun" | "lastVisitedAt">,
+  thread: Pick<EnvironmentThreadShell, "latestRun" | "lastVisitedAt" | "doneHighlightMuted">,
 ): boolean {
   const completedAt = thread.latestRun?.completedAt;
-  if (!completedAt) return false;
+  if (!completedAt || isDoneHighlightMuted(thread)) return false;
   const status = thread.latestRun?.status;
   if (status === "interrupted" || status === "cancelled") return false;
   const completedAtMs = Date.parse(completedAt);

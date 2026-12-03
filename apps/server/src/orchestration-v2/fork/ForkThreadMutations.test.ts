@@ -98,6 +98,26 @@ describe("decideForkThreadUpdate", () => {
     }),
   );
 
+  it.effect("mutes and unmutes the done highlight without moving the thread", () =>
+    Effect.gen(function* () {
+      const thread = makeThread("a");
+      const muted = yield* decideForkThreadUpdate(
+        update("a", { kind: "done-highlight.set", muted: true }),
+        thread,
+        depsFor([thread]),
+      );
+      assert.strictEqual(muted.thread.doneHighlightMuted, true);
+      assert.deepStrictEqual(muted.thread.updatedAt, thread.updatedAt);
+      assert.isNull(muted.notice);
+      const unmuted = yield* decideForkThreadUpdate(
+        update("a", { kind: "done-highlight.set", muted: false }),
+        muted.thread,
+        depsFor([muted.thread]),
+      );
+      assert.strictEqual(unmuted.thread.doneHighlightMuted, false);
+    }),
+  );
+
   it.effect("links a dependency and wakes a snoozed thread, delivering its note", () =>
     Effect.gen(function* () {
       const waiter = makeThread("waiter", {

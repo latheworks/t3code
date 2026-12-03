@@ -1380,6 +1380,10 @@ export interface SetThreadHighlightInput extends ThreadCommandInput {
   readonly color: ThreadHighlightColor | null;
 }
 
+export interface SetThreadDoneHighlightMutedInput extends ThreadCommandInput {
+  readonly muted: boolean;
+}
+
 export interface AddThreadDependencyInput extends ThreadCommandInput {
   readonly dependsOnThreadId: ThreadId;
 }
@@ -1402,6 +1406,9 @@ const dispatchForkUpdate = Effect.fn("EnvironmentCommands.dispatchForkUpdate")(f
 
 export const setThreadHighlight = (input: SetThreadHighlightInput) =>
   dispatchForkUpdate(input, { kind: "highlight.set", color: input.color });
+
+export const setThreadDoneHighlightMuted = (input: SetThreadDoneHighlightMutedInput) =>
+  dispatchForkUpdate(input, { kind: "done-highlight.set", muted: input.muted });
 
 export const addThreadDependency = (input: AddThreadDependencyInput) =>
   dispatchForkUpdate(input, { kind: "dependency.add", dependsOnThreadId: input.dependsOnThreadId });

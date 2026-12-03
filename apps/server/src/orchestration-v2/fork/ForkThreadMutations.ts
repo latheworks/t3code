@@ -122,6 +122,10 @@ export const decideForkThreadUpdate = Effect.fn("fork.thread.decide")(function* 
       // Cosmetic and orthogonal to lifecycle; keeping updatedAt keeps lists in place.
       return { thread: { ...thread, highlightColor: update.color }, notice: null };
     }
+    case "done-highlight.set": {
+      // Like the highlight, a view preference: keeping updatedAt keeps lists in place.
+      return { thread: { ...thread, doneHighlightMuted: update.muted }, notice: null };
+    }
     case "dependency.add": {
       if (thread.archivedAt !== null) {
         return yield* reject(`Thread ${thread.id} is archived.`);

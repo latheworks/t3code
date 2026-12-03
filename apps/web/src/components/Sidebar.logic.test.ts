@@ -1904,6 +1904,46 @@ describe("resolveSidebarFolderDot", () => {
   });
 });
 
+// Fork: done-highlight mute.
+describe("done-highlight mute", () => {
+  const unread = {
+    hasActionableProposedPlan: false,
+    hasPendingApprovals: false,
+    hasPendingUserInput: false,
+    interactionMode: "default" as const,
+    latestRun: makeLatestRun(),
+    lastVisitedAt: "2026-03-09T10:04:00.000Z",
+    runtime: null,
+  };
+  const muted = { ...unread, doneHighlightMuted: true };
+
+  it("hides Done for a muted thread's finished run", () => {
+    expect(hasUnseenCompletion(unread)).toBe(true);
+    expect(hasUnseenCompletion(muted)).toBe(false);
+    expect(resolveThreadStatusPill({ thread: muted })).toBeNull();
+    expect(resolveSidebarFolderDot([muted])).toBeNull();
+  });
+
+  it("still surfaces a muted thread's failure and requests", () => {
+    const failed = {
+      ...muted,
+      latestRun: { ...makeLatestRun(), status: "failed" as const },
+      lastVisitedAt: undefined,
+      runtime: {
+        status: "failed" as const,
+        activeRunId: null,
+        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerName: "Codex",
+        lastError: "Provider turn failed.",
+        updatedAt: "2026-03-09T10:05:00.000Z",
+      },
+    };
+    expect(resolveThreadStatusPill({ thread: failed })).toMatchObject({ label: "Failed" });
+    expect(resolveSidebarFolderDot([failed])).toBe("failed");
+    expect(resolveSidebarFolderDot([{ ...muted, hasPendingApprovals: true }])).toBe("attention");
+  });
+});
+
 describe("shouldCreateNewThreadInCurrentProject", () => {
   it("opens the picker when several projects are open, or only archived ones exist", () => {
     expect(shouldCreateNewThreadInCurrentProject(false, 2, 3)).toBe(false);

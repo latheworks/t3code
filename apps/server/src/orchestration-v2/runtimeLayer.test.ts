@@ -15891,6 +15891,12 @@ it.layer(layerSharedApplicationDataPlaneTest)("fork thread fields", (it) => {
         update: { kind: "highlight.set", color: "#ff8800" },
       });
       yield* orchestrator.dispatch({
+        type: "thread.fork.update",
+        commandId: CommandId.make("runtime-layer-fork-mute-done"),
+        threadId: waiter,
+        update: { kind: "done-highlight.set", muted: true },
+      });
+      yield* orchestrator.dispatch({
         type: "thread.snooze",
         commandId: CommandId.make("runtime-layer-fork-snooze"),
         threadId: waiter,
@@ -15922,6 +15928,9 @@ it.layer(layerSharedApplicationDataPlaneTest)("fork thread fields", (it) => {
         (candidate) => candidate.id === waiter,
       );
       assert.strictEqual(shell?.highlightColor, "#ff8800");
+      assert.strictEqual(shell?.doneHighlightMuted, true);
+      const awareness = yield* orchestrator.getAgentAwarenessSnapshot(waiter);
+      assert.strictEqual(awareness.threads[0]?.doneHighlightMuted, true);
       assert.deepStrictEqual(
         shell?.dependencies?.map((link) => link.threadId),
         [worker],

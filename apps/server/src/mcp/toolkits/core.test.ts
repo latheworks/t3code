@@ -688,6 +688,47 @@ it.effect("rejects an unknown organize target instead of archiving the calling t
   );
 });
 
+// Fork: done-highlight mute.
+it.effect("mutes and unmutes a thread's done highlight through lathe_thread_organize", () => {
+  const dispatched: Array<unknown> = [];
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    for (const action of ["mute_done_highlight", "unmute_done_highlight"]) {
+      const result = yield* server
+        .callTool({ name: "lathe_thread_organize", arguments: { action } })
+        .pipe(
+          Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+          Effect.provideService(McpSchema.McpServerClient, client),
+        );
+      expect(result.isError).not.toBe(true);
+    }
+    expect(dispatched).toMatchObject([
+      { type: "thread.fork.update", update: { kind: "done-highlight.set", muted: true } },
+      { type: "thread.fork.update", update: { kind: "done-highlight.set", muted: false } },
+    ]);
+  }).pipe(
+    Effect.provide(
+      layerThreadToolkit.pipe(
+        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+        Layer.provide(NodeCrypto.layer),
+        Layer.provide(
+          Layer.mock(ThreadManagement.ThreadManagementService)({
+            getThreadShell: (id) => Effect.succeed(McpToolAccessTestkit.liveThreadShell(id)),
+            getProjectThreadRecords: ({ threadId: id }) =>
+              Effect.succeed(
+                McpToolAccessTestkit.idleThreadProjection(McpToolAccessTestkit.liveThreadShell(id)),
+              ),
+            dispatch: (command) => {
+              dispatched.push(command);
+              return Effect.succeed({ sequence: 1 } as never);
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+});
+
 it.effect("keeps unexpected handler defects private through the production registration", () =>
   Effect.gen(function* () {
     const server = yield* McpServer.McpServer;

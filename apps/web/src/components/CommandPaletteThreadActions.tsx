@@ -1,6 +1,8 @@
 import type { ContextMenuItem, KeybindingCommand, ScopedThreadRef } from "@lathe/contracts";
 import {
   ArchiveIcon,
+  BellIcon,
+  BellOffIcon,
   CircleCheckIcon,
   ClockIcon,
   CopyIcon,
@@ -31,6 +33,9 @@ import type { ThreadActionMenuId } from "./threadActionMenu.logic";
 
 const ICONS: Record<string, LucideIcon> = {
   archive: ArchiveIcon,
+  // Fork: done-highlight mute.
+  bell: BellIcon,
+  "bell-off": BellOffIcon,
   "circle-check": CircleCheckIcon,
   clock: ClockIcon,
   copy: CopyIcon,

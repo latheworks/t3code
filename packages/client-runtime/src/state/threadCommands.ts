@@ -65,6 +65,7 @@ import {
   pinThread,
   reorderPinnedThread,
   setThreadHighlight,
+  setThreadDoneHighlightMuted,
   reorderActiveThread,
   setThreadAutoSettle,
   settleThread,
@@ -381,6 +382,12 @@ export function createThreadEnvironmentAtoms<R, E>(
     setHighlight: createEnvironmentCommand(runtime, {
       label: "environment-data:commands:thread:set-highlight",
       execute: withShellReceipt(setThreadHighlight),
+      scheduler,
+      concurrency,
+    }),
+    setDoneHighlightMuted: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread:set-done-highlight-muted",
+      execute: withShellReceipt(setThreadDoneHighlightMuted),
       scheduler,
       concurrency,
     }),
@@ -784,6 +791,10 @@ export function createThreadEnvironmentAtoms<R, E>(
     setHighlight: optimistic.wrap(commands.setHighlight, (thread, input) => ({
       ...thread,
       highlightColor: input.color,
+    })),
+    setDoneHighlightMuted: optimistic.wrap(commands.setDoneHighlightMuted, (thread, input) => ({
+      ...thread,
+      doneHighlightMuted: input.muted,
     })),
     reorderActive: optimistic.wrap(commands.reorderActive, (thread, input) => ({
       ...thread,

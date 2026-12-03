@@ -331,3 +331,36 @@ describe("buildThreadActionMenuItems roadmap entries", () => {
     );
   });
 });
+
+// Fork: done-highlight mute.
+describe("done-highlight mute entries", () => {
+  const supported = {
+    ...baseState,
+    supports: { ...baseState.supports, doneHighlightMute: true },
+  };
+
+  it("offers the mute beside Mark unread, and the way back once muted", () => {
+    expect(ids(supported)).toEqual(expect.arrayContaining(["mark-unread", "done-highlight-mute"]));
+    const muted = ids({ ...supported, doneHighlightMuted: true });
+    expect(muted).toContain("done-highlight-unmute");
+    expect(muted).not.toContain("done-highlight-mute");
+    // A muted thread never shows Done, so Mark unread would do nothing.
+    expect(muted).not.toContain("mark-unread");
+  });
+
+  it("offers the mute before any run completes and while running", () => {
+    expect(ids({ ...supported, hasCompletedRun: false, isRunning: true })).toContain(
+      "done-highlight-mute",
+    );
+  });
+
+  it("hides the mute where the server lacks it", () => {
+    expect(ids(baseState)).not.toContain("done-highlight-mute");
+    expect(ids({ ...baseState, doneHighlightMuted: true })).not.toContain("done-highlight-unmute");
+  });
+
+  it("disables the mute without operate permission", () => {
+    const items = buildThreadActionMenuItems({ ...supported, canOperate: false });
+    expect(items.find((item) => item.id === "done-highlight-mute")?.disabled).toBe(true);
+  });
+});

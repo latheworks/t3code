@@ -135,6 +135,17 @@ vi.mock("../components/roadmap/useRoadmapThreadActions", () => ({
     },
   }),
 }));
+// Fork: done-highlight mute. The hook dispatches; here it records which entry it ran.
+vi.mock("./useForkDoneHighlightMute", () => ({
+  readEnvironmentSupportsDoneHighlightMute: () => true,
+  useDoneHighlightMuteActions: () => ({
+    handleMenuAction: (action: string) => {
+      if (!action.startsWith("done-highlight-")) return false;
+      recordEffect(action);
+      return true;
+    },
+  }),
+}));
 vi.mock("./useHandleNewThread", () => ({
   useNewThreadHandler: () => async () => recordEffect("draft"),
 }));
@@ -214,6 +225,16 @@ describe("thread menu permissions", () => {
     choice.resolve(action);
     await state.completed.promise;
     expect(state.effects).toEqual([]);
+  });
+
+  // Fork: done-highlight mute.
+  it("offers the done-highlight mute and runs it with permission", async () => {
+    state.granted.add("secondary");
+    state.show.mockResolvedValue("done-highlight-mute");
+    createMenu().openMenu(position);
+    await state.completed.promise;
+    expect(state.show.mock.calls[0]![0].map((item) => item.id)).toContain("done-highlight-mute");
+    expect(state.effects).toEqual(["done-highlight-mute"]);
   });
 
   it("offers find only to a header that can open it, without task permission", async () => {

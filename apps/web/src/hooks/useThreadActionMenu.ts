@@ -71,6 +71,11 @@ import { useClientSettings } from "./useSettings";
 import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
 // Fork: roadmap.
 import { useRoadmapThreadActions } from "../components/roadmap/useRoadmapThreadActions";
+// Fork: done-highlight mute.
+import {
+  readEnvironmentSupportsDoneHighlightMute,
+  useDoneHighlightMuteActions,
+} from "./useForkDoneHighlightMute";
 
 function failureToast(title: string, error: unknown) {
   toastManager.add(
@@ -121,6 +126,8 @@ export function useThreadActionMenu(input: {
   const handleNewThread = useNewThreadHandler();
   // Fork: roadmap.
   const { actions: roadmapActions, availability: roadmapAvailability } = useRoadmapThreadActions();
+  // Fork: done-highlight mute.
+  const doneHighlightMuteActions = useDoneHighlightMuteActions();
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
@@ -158,6 +165,8 @@ export function useThreadActionMenu(input: {
       dependencies: readEnvironmentSupportsDependencies(threadRef.environmentId),
       // Fork: roadmap.
       roadmap: roadmapAvailability.supported,
+      // Fork: done-highlight mute.
+      doneHighlightMute: readEnvironmentSupportsDoneHighlightMute(threadRef.environmentId),
     };
     const isRegeneratingTitle = thread.titleRegeneration != null;
     const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId);
@@ -185,6 +194,8 @@ export function useThreadActionMenu(input: {
       isRegeneratingTitle,
       isRunning: !threadRuntimeCanArchive(thread.runtime),
       hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
+      // Fork: done-highlight mute.
+      doneHighlightMuted: thread.doneHighlightMuted === true,
       supports,
       snoozePresets,
       // Fork: roadmap.
@@ -221,6 +232,8 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
+      // Fork: done-highlight mute.
+      if (doneHighlightMuteActions.handleMenuAction(action, threadRef)) return;
       if (action.startsWith("highlight:")) {
         const color =
           action === "highlight:default"
