@@ -1,5 +1,5 @@
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import {
   resolveLatheMcpToolDefinition,
@@ -19,6 +19,7 @@ const DISPLAY_NAMES: ReadonlyMap<string, string> = new Map([
   ["Read a review guide", msg("Read a review guide")],
   ["Read a pull request", msg("Read a pull request")],
   ["List pull requests", msg("List pull requests")],
+  ["Search pull requests", msg("Search pull requests")],
   ["Open a pull request", msg("Open a pull request")],
   ["Update a pull request", msg("Update a pull request")],
   ["Respond on a pull request", msg("Respond on a pull request")],
@@ -128,7 +129,7 @@ const DISPLAY_NAMES: ReadonlyMap<string, string> = new Map([
 export function resolveLatheMcpToolPresentation(
   toolName: string | null | undefined,
   input?: unknown,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): LatheMcpToolPresentation | null {
   const definition = resolveLatheMcpToolDefinition(toolName, input);
   if (definition === null) return null;

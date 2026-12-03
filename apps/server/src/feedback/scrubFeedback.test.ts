@@ -17,9 +17,9 @@ describe("scrubFeedback", () => {
     ],
     [
       "known values only as whole words",
-      "lathe_feedback failed for lathe and Bob, not bobcat",
-      ["lathe", "Bob", "x"],
-      "lathe_feedback failed for lathe and [redacted], not bobcat",
+      "t3_feedback failed for t3 and Bob, not bobcat",
+      ["t3", "Bob", "x"],
+      "t3_feedback failed for t3 and [redacted], not bobcat",
     ],
     [
       "URLs with credentials before emails inside them",
@@ -142,10 +142,10 @@ describe("scrubFeedback", () => {
       'Opened [redacted]\nand "[redacted]" then',
     ],
     [
-      "a two-letter username such as lathe",
-      "lathe thread send failed for lathe",
-      ["lathe"],
-      "lathe thread send failed for lathe",
+      "a two-letter username such as t3",
+      "t3 thread send failed for t3",
+      ["t3"],
+      "t3 thread send failed for t3",
     ],
     ["a 1,200-character adversarial path", `/a/b${" x/".repeat(398)}`, [], "[redacted]"],
   ])("scrubs %s", (_, text, sensitive, expected) => {

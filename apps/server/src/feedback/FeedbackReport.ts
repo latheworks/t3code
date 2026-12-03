@@ -86,6 +86,10 @@ export const MAX_REPORTS_PER_TURN = 3;
 // Reports from no turn, such as `lathe feedback`, have no turn to count in.
 export const MAX_REPORTS_OUTSIDE_TURNS_PER_HOUR = 10;
 
+// One machine sends a problem (a subject and the failed call it follows) once in this long, so a
+// day's reports of a problem count machines. Repeats are kept here and not sent.
+export const REPEAT_REPORT_WINDOW_HOURS = 24;
+
 export class FeedbackLimitError extends Schema.TaggedError<FeedbackLimitError>()(
   "FeedbackLimitError",
   { scope: Schema.Literals(["turn", "hour", "cards"]) },
@@ -212,9 +216,6 @@ export const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
 export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
-export const FEEDBACK_SUBJECT_MESSAGE =
-  "Set subject to the exact Lathe tool name, the lathe command, or `general`.";
-
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
 // Codex also registers `lathe-direct` for Lathe tools it keeps out of Code Mode.
 const LATHE_PREFIX =
@@ -231,9 +232,13 @@ export const resolveLatheToolName = (name: string, toolNames: ReadonlyArray<stri
     .toSorted((a, b) => b.length - a.length)[0];
 };
 
-/** The stored subject, or undefined when the value names no Lathe tool, `lathe` command, or `general`. */
+/**
+ * The stored subject: a Lathe tool, a `lathe` command, or `general` for anything else. An agent names
+ * what it had trouble with, such as a bundled CLI; refusing that loses the report, and storing it
+ * would send its free text.
+ */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (subject === "general" || LATHE_CLI_COMMANDS.includes(subject)) return subject;
-  return resolveLatheToolName(subject, toolNames);
+  if (LATHE_CLI_COMMANDS.includes(subject)) return subject;
+  return resolveLatheToolName(subject, toolNames) ?? "general";
 };
