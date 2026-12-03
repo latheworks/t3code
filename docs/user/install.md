@@ -12,12 +12,12 @@ Install the `lathe` command to `~/.local/bin`:
 
 ```bash
 # macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/jamesainslie/t3code/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/siliconarcana/t3code/main/scripts/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://raw.githubusercontent.com/jamesainslie/t3code/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/siliconarcana/t3code/main/scripts/install.ps1 | iex
 ```
 
 Lathe keeps its data in `~/.lathe`, so it runs beside an upstream install. A machine that ran the fork before it became Lathe keeps using its `~/.t3f`; move it to `~/.lathe` yourself while nothing is running if you want the new name. If `~/.local/bin` is not on your `PATH` yet, the installer prints a command to add it (zsh, bash on Linux, and fish). It never replaces a `lathe` that the installer or the desktop app did not create.
@@ -41,14 +41,14 @@ If `lathe` reports a server is already running, connect with `lathe pair` or pas
 The fork ships executables for Apple Silicon Macs and Linux (x64 and arm64). On an Intel Mac, use the desktop app, or build a server from source with Node.js 24 and `vp` ([Install vp](../operations/00_development.md#first-checkout)):
 
 ```bash
-git clone https://github.com/jamesainslie/t3code
+git clone https://github.com/siliconarcana/t3code
 cd lathe && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
 ## Desktop app
 
-Download from [GitHub Releases](https://github.com/jamesainslie/t3code/releases). The fork installs as **Lathe** with its own data directory, so it runs alongside the upstream desktop app. Builds are published for macOS (Apple Silicon and Intel) and Linux (AppImage and `.deb`, x64 and arm64).
+Download from [GitHub Releases](https://github.com/siliconarcana/t3code/releases). The fork installs as **Lathe** with its own data directory, so it runs alongside the upstream desktop app. Builds are published for macOS (Apple Silicon and Intel) and Linux (AppImage and `.deb`, x64 and arm64).
 
 - **Linux AppImage**: `chmod +x ./Lathe-*.AppImage && ./Lathe-*.AppImage`. Run `uname -m` to pick the file: `x86_64` takes `x86_64.AppImage` or `amd64.deb`, and `aarch64` takes `arm64.AppImage` or `arm64.deb`.
 - **Debian / Ubuntu**: `sudo apt install ./Lathe-*.deb`. The package is named `lathe`, so it installs beside upstream's package rather than replacing it. The `.deb` self-updates with a password prompt; if your desktop has none, download the new `.deb` and install it the same way.

@@ -64,6 +64,6 @@ line in the fork.
 - The mobile app keeps upstream's identity, native module names and fonts until its own rename.
   Its source follows shared code where shared code renamed a value it consumes.
 - T3 Connect stays upstream's service, so its hosts and protocol names are wire-peer
-  ([#71](https://github.com/jamesainslie/t3code/issues/71) tracks running Lathe's own).
+  ([#71](https://github.com/siliconarcana/t3code/issues/71) tracks running Lathe's own).
 - Names compiled into vendored binaries, the macOS keychain item, and repository names that a
   hosting provider owns are kept.

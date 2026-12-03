@@ -459,7 +459,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
   // wire-peer: exchanged with services and clients the fork does not run.
   // Lathe builds use upstream's T3 Connect (relay.t3.codes, clerk.t3.codes,
   // app.t3.codes), and upstream's hosted app and mobile app can talk to a
-  // Lathe server, so these stay byte-identical (jamesainslie/t3code#71).
+  // Lathe server, so these stay byte-identical (siliconarcana/t3code#71).
   {
     id: "wire-upstream-relay-source",
     class: "wire-peer",
@@ -1294,8 +1294,8 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "kept-repo-slug",
     class: "kept",
     reason:
-      "The GitHub repo slug jamesainslie/t3code: installed desktops, the CLI updater and npm publishing are bound to it.",
-    token: /jamesainslie\/t3code/,
+      "The current and former Lathe GitHub repo slugs: installers, updaters and npm provenance are bound to them.",
+    token: /(?:siliconarcana|jamesainslie)\/t3code/,
   },
   {
     id: "wire-relay-package",

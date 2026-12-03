@@ -2,7 +2,7 @@
 
 The `lathe` command runs and manages Lathe servers, background services, remote access, threads, workflows, and diagnostics. Run `lathe --help` or `lathe <command> --help` for full flags.
 
-See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL https://raw.githubusercontent.com/jamesainslie/t3code/main/scripts/install.sh | sh`, `irm https://raw.githubusercontent.com/jamesainslie/t3code/main/scripts/install.ps1 | iex`, or `npx @jamesainslie/lathe@latest`).
+See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL https://raw.githubusercontent.com/siliconarcana/t3code/main/scripts/install.sh | sh`, `irm https://raw.githubusercontent.com/siliconarcana/t3code/main/scripts/install.ps1 | iex`, or `npx @jamesainslie/lathe@latest`).
 
 ## Running and connecting
 
