@@ -28,12 +28,12 @@ export function doneHighlightMuteMenuItems(
     state.doneHighlightMuted === true
       ? {
           id: "done-highlight-unmute",
-          label: resolve(msg("Highlight when done")),
+          label: resolve(msg("Unmute completions")),
           icon: "bell",
         }
       : {
           id: "done-highlight-mute",
-          label: resolve(msg("Don't highlight when done")),
+          label: resolve(msg("Mute completions")),
           icon: "bell-off",
         },
   ];

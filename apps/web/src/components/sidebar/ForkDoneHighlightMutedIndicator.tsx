@@ -12,7 +12,7 @@ export function DoneHighlightMutedIndicator() {
         render={
           <span
             role="img"
-            aria-label={gt`Not highlighted when done`}
+            aria-label={gt`Completions muted`}
             className="inline-flex shrink-0 items-center text-muted-foreground/65"
           />
         }
@@ -20,7 +20,7 @@ export function DoneHighlightMutedIndicator() {
         <BellOffIcon aria-hidden className="size-3" />
       </TooltipTrigger>
       <TooltipPopup side="top">
-        <T>Not highlighted when done</T>
+        <T>Completions muted</T>
       </TooltipPopup>
     </Tooltip>
   );
