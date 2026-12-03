@@ -446,10 +446,12 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "id-scenario-harness",
     class: "identifier",
     reason:
-      "The e2e scenario harness: its t3.ts and t3-mobile.ts modules, the t3 fixture every scenario takes, the worktree branch prefix it lists, and its simulator tenant, tmux socket and home argument. prove-scenario.ts finds iOS scenarios by the mobile module's name, so both rename together.",
+      "The e2e scenario harness: its t3.ts and t3-mobile.ts modules, the t3 fixture every scenario takes and its methods, the worktree branch prefix it lists and matches, and its simulator tenant, tmux socket and home argument. prove-scenario.ts finds iOS scenarios by the mobile module's name, so both rename together.",
     test: (o) =>
       ((o.path.startsWith("scripts/scenarios/") || o.path === "scripts/prove-scenario.ts") &&
-        /^(?:\.\/)?t3(?:-mobile)?(?:\.ts)?[:/]?$|^t3-scenario-[a-z-]+-\$$/.test(o.token)) ||
+        /^(?:\.\/)?t3(?:-mobile)?(?:\.ts)?[:/]?$|^t3-scenario-[a-z-]+-\$$|^t3\.[A-Za-z]+$|^t3\\\/\/$/.test(
+          o.token,
+        )) ||
       (o.path === "scripts/scenarios/start-app.ts" && o.token === "t3-home") ||
       (o.path === "scripts/e2e.config.ts" && o.token === "t3-scenarios"),
   },
@@ -491,9 +493,9 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "wire-client-protocol",
     class: "wire-peer",
     reason:
-      "Server surface upstream clients speak: discovery, the protocol header, the preview tunnel's refusal headers (the kept mobile app's native tunnel reads them too), the bootstrap token type, telemetry shapes.",
+      "Server surface upstream clients speak: discovery, the protocol header, the preview tunnel's refusal headers (the kept mobile app's native tunnel reads them too), the bootstrap token type, telemetry shapes, the missing-workspace error code upstream's chat view checks.",
     token:
-      /\/\.well-known\/t3\b|x-t3-orchestration-protocol|x-t3-tunnel-(?:port-refused|disabled)|urn:t3:params|(?:^|\.)["'`]?allT3(?:["'`:]?$|\.)|unknown-t3|^["'`]?t3_kind["'`]?/,
+      /\/\.well-known\/t3\b|x-t3-orchestration-protocol|x-t3-tunnel-(?:port-refused|disabled)|urn:t3:params|(?:^|\.)["'`]?allT3(?:["'`:]?$|\.)|unknown-t3|^["'`]?t3_kind["'`]?|^["'`]?t3_workspace_missing["'`]?/,
   },
   {
     id: "wire-server-installation-kind",
@@ -1149,7 +1151,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "MCP server name (t3-code) and tool names (t3_*) agents call. Renamed to lathe and lathe_*; the old names stay recognised permanently, since stored tool calls and provider transcripts hold them.",
     token:
-      /mcp__t3[-_]code__|(?:^|[^A-Za-z0-9])t3_(?:workflow|thread|preview|worktree|device|project|environment|pending|queue|attachment|html|orchestrator|scheduled|delegate|task|document|link|unwatch|watch|find|read|create|list|request|resolve|background|theme|feedback|submit)[a-z_]*|^["'`]?t3-code["'`:]?$|^t3-code-\*|^mcp_servers\.t3-code$/,
+      /mcp__t3[-_]code__|(?:^|[^A-Za-z0-9])t3_(?:workflow|thread|preview|worktree|device|project|environment|mcp|pending|queue|attachment|html|orchestrator|scheduled|delegate|task|document|link|unwatch|watch|find|read|create|list|request|resolve|background|theme|feedback|submit)[a-z_]*|^["'`]?t3-code["'`:]?$|^t3-code-\*|^mcp_servers\.t3-code$/,
   },
   {
     id: "agent-mcp-matchers",
@@ -1389,9 +1391,9 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "id-runtime-ids-and-prefixes",
     class: "identifier",
     reason:
-      "Runtime ids, temp and socket prefixes, log tags, MIME types, CSS transition and highlight names, FFI library labels, AudioWorklet and IPC message names, headers between the server and its own provider sessions, asset files and test identities; nothing reads them across versions.",
+      "Runtime ids, temp and socket prefixes, log tags, MIME types, CSS transition, highlight and theme names, DOM ids, FFI library labels and symbols, OpenCode user MCP server prefixes, cache directories, AudioWorklet and IPC message names, headers between the server and its own provider sessions, asset files and test identities; nothing reads them across versions.",
     test: (o) =>
-      /t3(?:code)?-\$|t3_\$|t3-(?:cli|token|math|bench-gone)-\$|t3-desktop-readiness|^t3-claude$|t3code-startup-warmup|t3-(?:host|mermaid|term|orchestrator-v2|preview|ghostty-input|permission-check|acp-cli|acp-mock|collab-mock|pi-mcp|markdown-inline-prefix|mobile-|draft-hero|snap-shot|agent|black-|iris|checkpoint-index|kde-bus|browser-launch|darwin|advapi32|kernel32|libsystem|pcm-capture|cut-line-note|speech-reply|tool-exposure|service-tier|prompt-\$|create-\$)|tmp_objdir-t3(?:code)?-|__t3codeStartupModuleProfiler|t3code-(?:desktop|git-trace2|review-index|ssh-askpass|pierre)|\.t3-(?:capture|icon-export|replaced-|rule-copies\.json|setup-)|\/\.t3\.X{6}|t3_capture_|t3ssh-|\/tmp\/t3-|x-t3code-|t3continue-|t3-xai-prompt-|msg_t3_|refs\/t3code\/|\.cache\/t3code\/|^t3\.export\.|^\[t3-|^t3:jsonrpc|\$t3:|t3code_no_provider|t3_dev_session_|noreply@t3\.codes|t3code@users\.noreply|t3code-test@|-t3\.\d+|dist-exe\/t3|npm-launcher\/t3\.mjs|release\/t3-|\/t3\.tgz|^\/t3\/$|\.\{t3,lathe,t3f\}|\\\.t3\b|t3\/[a-z0-9-]+\/[A-Z]|^\/?t3-connect$|^\[t3-|^["'`]t3\/orchestration-v2\/|t3-page\.localhost|t3-sqlite-state|not-a-t3-server|app-t3code-agents/.test(
+      /t3(?:code)?-\$|t3_\$|t3-(?:cli|token|math|bench-gone)-\$|t3-desktop-readiness|^t3-claude$|t3code-startup-warmup|t3-(?:host|mermaid|term|orchestrator-v2|preview|ghostty-input|permission-check|acp-cli|acp-mock|collab-mock|pi-mcp|markdown-inline-prefix|mobile-|draft-hero|snap-shot|agent|black-|iris|checkpoint-index|kde-bus|browser-launch|darwin|advapi32|kernel32|libsystem|pcm-capture|cut-line-note|speech-reply|tool-exposure|service-tier|prompt-\$|create-\$|epub-|handoff-index-\$|submodules-pending|syntax-\$|client-metrics)|t3u-|t3_process_identities|tmp_objdir-t3(?:code)?-|__t3codeStartupModuleProfiler|t3code-(?:desktop|git-trace2|review-index|ssh-askpass|pierre)|\.t3-(?:capture|icon-export|replaced-|rule-copies\.json|setup-)|\/\.t3\.X{6}|t3_capture_|t3ssh-|\/tmp\/t3-|x-t3code-|t3continue-|t3-xai-prompt-|msg_t3_|refs\/t3code\/|\.cache\/t3code\/|^t3\.export\.|^\[t3-|^t3:jsonrpc|\$t3:|t3code_no_provider|t3_dev_session_|noreply@t3\.codes|t3code@users\.noreply|t3code-test@|-t3\.\d+|dist-exe\/t3|npm-launcher\/t3\.mjs|release\/t3-|\/t3\.tgz|^\/t3\/$|\.\{t3,lathe,t3f\}|\\\.t3\b|t3\/[a-z0-9-]+\/[A-Z]|^\/?t3-connect$|^\[t3-|^["'`]t3\/orchestration-v2\/|t3-page\.localhost|t3-sqlite-state|not-a-t3-server|app-t3code-agents/.test(
         o.token,
       ) ||
       (/^t3[.:]?$/.test(o.token) &&
@@ -1401,6 +1403,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       (/^\/?\.t3\.?$/.test(o.token) && o.path.startsWith("scripts/seed-issue-")) ||
       (/^["'`]?t3code["'`]?,?$/.test(o.token) &&
         /user-agent|DISPLAY|attribution|oxlint-plugin-t3code|name: "t3code"/.test(o.line)),
+  },
+  {
+    id: "display-preview-branch-names",
+    class: "display",
+    reason:
+      "Sample worktree branches in the settings sidebar preview, which use the fork's lathe/ prefix.",
+    path: /^apps\/web\/src\/components\/settings\/sidebarRowPreviewThreads\.ts$/,
+    token: /^t3\/[a-z-]+$/,
   },
   {
     id: "display-ui-placeholder",
@@ -1432,9 +1442,11 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "id-internal-literals",
     class: "identifier",
     reason:
-      "In-process literals: Pi event types, the ACP unknown-update tag, settings search ids, placeholder hosts, the worktree .t3 dev directory.",
+      "In-process literals: Pi event types, the local trace file's routine span marker, the ACP unknown-update tag, settings search ids, placeholder hosts, the worktree .t3 dev directory.",
     test: (o) =>
-      /^["'`]?t3\.[a-z_]+["'`]?,?$|_t3_unknown|t3\.invalid|pi-t3-mcp|t3-tree-/.test(o.token) ||
+      /^["'`]?t3(?:\.trace)?\.[a-z_]+["'`]?,?$|_t3_unknown|t3\.invalid|pi-t3-mcp|t3-tree-/.test(
+        o.token,
+      ) ||
       (/(?:^|[/"'`$ ])\.t3(?:$|[/"'`])/.test(o.token) && !/\.mdx?$/.test(o.path)),
   },
   {
@@ -1484,11 +1496,11 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "display-translated-short-name",
     class: "display",
     reason:
-      "The product and its CLI in translation catalogs, following the English source of the same key: T3-Thread, T3-trådar, T3:s, T3-Home, t3-Befehl, t3/add-search.",
+      "The product and its CLI in translation catalogs, following the English source of the same key: T3-Thread, T3-trådar, T3:s, T3-Home, t3-Befehl, t3/add-search, t3-kommando.",
     path: /^apps\/[a-z]+\/src\/i18n\/translations\/[A-Za-z-]+\.json$/,
     test: (o) =>
       (stem(o) === "T3" && /^T3(?:[-:][A-Za-z-]*)?[.,:;]?$/.test(o.token)) ||
-      (stem(o) === "t3" && /^t3(?:\/(?:add-search)?|-Befehls?)?[.,:;]?$/.test(o.token)),
+      (stem(o) === "t3" && /^t3(?:\/(?:add-search)?|-Befehls?|-kommando)?[.,:;]?$/.test(o.token)),
   },
   {
     id: "display-short-name-after-escape",
@@ -1560,7 +1572,9 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
         /^apps\/server\/src\/(?:feedback\/FeedbackTrace|workflows\/WorkflowRuntime)\.ts$/.test(
           o.path,
         )) ||
-      (o.token === "t3" && o.path === "scripts/server-metrics.ts" && /COMPETING/.test(o.line)),
+      (o.token === "t3" &&
+        /^scripts\/(?:server-metrics|metrics\/core\/run)\.ts$/.test(o.path) &&
+        /COMPETING/.test(o.line)),
   },
   {
     id: "display-workflow-api",

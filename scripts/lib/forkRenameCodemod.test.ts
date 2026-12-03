@@ -63,6 +63,7 @@ describe("renameForkText", () => {
       'expect(filterProjectScopes(scopes, "  LATHE ")).toEqual([code]);',
     ],
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', '"mcp__lathe__lathe_thread_list",'],
+    ["apps/server/src/x.ts", "  t3_mcp_server_update: x,", "  lathe_mcp_server_update: x,"],
     [
       "packages/shared/src/t3McpToolPresentation.ts",
       'const T3_MCP_SERVER_ALIASES = new Set([\n  "t3-code",\n  "t3_code",\n  "t3code",\n]);',
