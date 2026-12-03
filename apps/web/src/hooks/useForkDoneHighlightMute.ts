@@ -41,7 +41,7 @@ export function useDoneHighlightMuteActions() {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: m(msg("Failed to change the done highlight")),
+            title: m(msg("Failed to change completion muting")),
             description:
               thrownErrorMessage(squashAtomCommandFailure(result), m) ??
               m(msg("An error occurred.")),

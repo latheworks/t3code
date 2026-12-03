@@ -24079,9 +24079,9 @@
   "97b782758cd98e43": "Roadmap: Open",
   "0609393b26a9f189": "Roadmap: Toggle",
   "e96a3fc4b655727b": "Composer: Send",
-  "7273d62d713aed63": "Highlight when done",
-  "8ebdd3408805f638": "Don't highlight when done",
-  "4f10844a53de9271": "Failed to change the done highlight",
-  "dc52263e601266c9": "Not highlighted when done",
-  "db7c07dbffe38b9b": "Not highlighted when done"
+  "f88a35352a1f522a": "Unmute completions",
+  "d42e1a7ba637c866": "Mute completions",
+  "c4e399907d1c525b": "Failed to change completion muting",
+  "d5491696e9ae3330": "Completions muted",
+  "4c9722b5edec19fa": "Completions muted"
 }
