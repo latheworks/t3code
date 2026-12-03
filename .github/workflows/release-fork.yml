@@ -336,6 +336,10 @@ jobs:
   # architecture (see release-desktop.yml). Every job builds the desktop app;
   # all but macOS x64 also build the CLI archive for their platform, so a
   # target either ships fully or not at all. The fork ships no Windows builds.
+  # macOS jobs on main use the self-hosted runner named by LATHE_MACOS_RUNNER
+  # when it is set, because hosted macOS arm64 capacity can queue a job past
+  # its timeout. Its runner group only admits this workflow on main, so tag
+  # releases stay on macos-26. Unset the variable to go back to hosted.
   desktop_mac_arm64:
     name: Desktop macOS arm64
     needs: [preflight, build_bundle]
@@ -352,7 +356,7 @@ jobs:
       clerk_cli_oauth_client_id: ${{ needs.preflight.outputs.clerk_cli_oauth_client_id }}
       relay_url: ${{ needs.preflight.outputs.relay_url }}
       label: macOS arm64
-      runner: macos-26
+      runner: ${{ github.ref == 'refs/heads/main' && vars.LATHE_MACOS_RUNNER || 'macos-26' }}
       platform: mac
       target: dmg
       arch: arm64
@@ -376,7 +380,7 @@ jobs:
       clerk_cli_oauth_client_id: ${{ needs.preflight.outputs.clerk_cli_oauth_client_id }}
       relay_url: ${{ needs.preflight.outputs.relay_url }}
       label: macOS x64
-      runner: macos-26
+      runner: ${{ github.ref == 'refs/heads/main' && vars.LATHE_MACOS_RUNNER || 'macos-26' }}
       platform: mac
       target: dmg
       arch: x64
