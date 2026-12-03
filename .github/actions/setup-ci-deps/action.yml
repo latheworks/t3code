@@ -34,13 +34,16 @@ runs:
     # Restore only: "Save Vite+" below writes the toolchain before this job
     # installs or runs project code.
     # Pinned because release-desktop.yml signs builds with this action in the job.
+    # actions/cache stores ~ paths relative to the workspace, so an entry from a
+    # hosted runner restores outside HOME on a self-hosted one. The key keeps
+    # the two apart.
     - name: Restore Vite+
       id: vp_cache
       if: steps.vp.outputs.version != ''
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.vite-plus
-        key: vite-plus-home-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.vp.outputs.version }}-node${{ steps.vp.outputs.node }}-${{ steps.vp.outputs.pnpm }}
+        key: vite-plus-home-v3-${{ runner.environment }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.vp.outputs.version }}-node${{ steps.vp.outputs.node }}-${{ steps.vp.outputs.pnpm }}
 
     # setup-vp always runs the installer, which fetches vp from npm even when
     # this exact version is installed. A cache hit already has everything, so

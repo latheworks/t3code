@@ -153,7 +153,8 @@ jobs:
       # which fails on the orphaned gitlinks in our vendored .repos tree.
       # checkout.workers=0 writes the files on every core. Alternating both ways
       # in one job on the Windows runners, it wrote the files about 10s faster
-      # (about 40% on arm64).
+      # (about 40% on arm64). A self-hosted runner keeps the previous job's
+      # workspace, so the step empties it first.
       - name: Checkout
         shell: bash
         env:
@@ -161,6 +162,7 @@ jobs:
           GIT_TERMINAL_PROMPT: "0"
         run: |
           set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
           git init .
           git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
           git fetch --no-tags --depth=1 origin "$CHECKOUT_REF"
