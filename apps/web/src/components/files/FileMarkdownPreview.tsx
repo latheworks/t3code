@@ -8,6 +8,7 @@ import {
   splitMarkdownDocument,
   type MarkdownDocumentSection,
 } from "~/markdown-document";
+import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { resolvePathLinkTarget } from "@lathe/shared/fileLinks";
 import { maskMarkdownFrontmatter } from "@lathe/shared/markdownFrontmatter";
 
@@ -43,6 +44,7 @@ export function MarkdownDocument(props: {
   readonly workspaceMutationId?: string | null | undefined;
   /** Replaces the page's own width and padding, as for one piece of a chunked file. */
   readonly className?: string | undefined;
+  readonly extensions?: MarkdownExtensions | undefined;
   readonly onTaskListChange?: TaskListChange | undefined;
 }) {
   const text = maskMarkdownFrontmatter(props.text);
@@ -66,6 +68,7 @@ export function MarkdownDocument(props: {
         workspaceMutationId={props.workspaceMutationId}
         asDocument
         className={`chat-markdown-document ${layoutClassName}`}
+        extensions={props.extensions}
         onTaskListChange={onTaskListChange}
       />
     );
@@ -88,6 +91,7 @@ export function MarkdownDocument(props: {
             workspaceMutationId={props.workspaceMutationId}
             asDocument
             className="chat-markdown-document chat-markdown-section"
+            extensions={props.extensions}
             onTaskListChange={onTaskListChange}
           />
         </Fragment>
@@ -104,6 +108,7 @@ export function FileMarkdownPreview(props: {
   readonly threadRef: ScopedThreadRef;
   readonly workspaceMutationId: string | null;
   readonly className?: string;
+  readonly extensions?: MarkdownExtensions | undefined;
   readonly onTaskListChange?: TaskListChange | undefined;
 }) {
   const lastSeparator = Math.max(
@@ -131,6 +136,7 @@ export function FileMarkdownPreview(props: {
         threadRef={props.threadRef}
         workspaceMutationId={props.workspaceMutationId}
         className={props.className}
+        extensions={props.extensions}
         onTaskListChange={props.onTaskListChange}
       />
     </div>

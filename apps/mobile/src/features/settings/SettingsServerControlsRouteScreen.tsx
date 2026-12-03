@@ -1,4 +1,4 @@
-import { msg, T, useGT, useMessages, Var } from "gt-react-native";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SettingsRow } from "./components/SettingsRow";
 import { AuthSettingsWriteScope } from "@lathe/contracts";
@@ -54,8 +54,8 @@ import { supportsSharedSettingsSync } from "@lathe/client-runtime/state/shared-s
 
 type SettingsPage = "threads" | "source-control" | "worktrees" | "maintenance";
 
-const PAGE_TITLES: Record<SettingsPage, string> = {
-  threads: msg("Threads", { $context: "settings page title" }),
+const PAGE_TITLES: Record<SettingsPage, string | Msg> = {
+  threads: msg({ context: "settings page title" })`Threads`,
   "source-control": msg("Source control & issues"),
   worktrees: msg("Worktrees"),
   maintenance: msg("Maintenance"),
@@ -85,17 +85,17 @@ const PAGE_PROJECT_KEYS: Record<SettingsPage, readonly ProjectScopedServerSettin
 
 const SUBMODULE_CHOICES: ReadonlyArray<{
   readonly mode: WorktreeSubmodules | null;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly description: string;
 }> = [
   {
     mode: null,
-    label: msg("Inherit", { $context: "use the inherited value" }),
+    label: msg({ context: "use the inherited value" })`Inherit`,
     description: msg("Use the repository's lathe.json, or initialize recursively."),
   },
   {
     mode: "recursive",
-    label: msg("Recursive", { $context: "initialize submodules recursively" }),
+    label: msg({ context: "initialize submodules recursively" })`Recursive`,
     description: msg("Initialize nested submodules too."),
   },
   {
@@ -105,19 +105,19 @@ const SUBMODULE_CHOICES: ReadonlyArray<{
   },
   {
     mode: "none",
-    label: msg("Skip", { $context: "do not initialize submodules" }),
+    label: msg({ context: "do not initialize submodules" })`Skip`,
     description: msg("Leave submodules empty for a setup script."),
   },
 ];
 
 const WORKSPACE_CHOICES: ReadonlyArray<{
   readonly mode: ThreadEnvMode | null;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly description: string;
 }> = [
   {
     mode: null,
-    label: msg("Inherit", { $context: "use the inherited value" }),
+    label: msg({ context: "use the inherited value" })`Inherit`,
     description: msg("Use the repository's lathe.json, or the current checkout."),
   },
   {
@@ -151,12 +151,12 @@ const STREAMING_CHOICES: ReadonlyArray<{
 
 const THREAD_HISTORY_CHOICES: ReadonlyArray<{
   readonly mode: AgentThreadHistoryAccess;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly description: string;
 }> = [
   {
     mode: "off",
-    label: msg("Off", { $context: "setting disabled" }),
+    label: msg({ context: "setting disabled" })`Off`,
     description: msg("Agents cannot read other threads."),
   },
   {
@@ -349,7 +349,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
   // A locked row keeps its explanation and says who manages it.
   const managedSubtitle = (key: string, subtitle: string) => {
     const reason = managed(key);
-    return reason === undefined ? subtitle : gt("{subtitle} {reason}", { subtitle, reason });
+    return reason === undefined ? subtitle : gt`${{ subtitle }} ${{ reason }}`;
   };
   const runtimeModeChoices = withManagedRuntimeModeLimits(
     RUNTIME_MODE_CHOICES,
@@ -376,15 +376,15 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
         {!hasConnectedSelection || reference === null ? (
           <Text className="px-2 text-base text-foreground-muted">
             {projectSelected
-              ? gt("Select a project with a checkout on a connected environment.")
-              : gt("Use the filter above to select a connected environment.")}
+              ? gt`Select a project with a checkout on a connected environment.`
+              : gt`Use the filter above to select a connected environment.`}
           </Text>
         ) : (
           <>
             <ManagedPolicyNotice targets={targets} />
             {projectSelected ? (
               <SettingsProjectOverridesSection
-                projectLabel={selectedProject?.label ?? gt("Unavailable project")}
+                projectLabel={selectedProject?.label ?? gt`Unavailable project`}
                 hasOverrides={targets.some((target) =>
                   PAGE_PROJECT_KEYS[props.page].some((key) => target.sources[key] === "project"),
                 )}
@@ -396,7 +396,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
             {props.page === "threads" ? (
               <>
                 <SettingsSection
-                  title={gt("Default workspace")}
+                  title={gt`Default workspace`}
                   footer={managed("defaultThreadEnvMode")}
                   trailing={
                     pendingWrites === 0 && isMixed("defaultThreadEnvMode") ? (
@@ -422,7 +422,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   ))}
                 </SettingsSection>
                 <SettingsSection
-                  title={gt("Default permissions")}
+                  title={gt`Default permissions`}
                   footer={managed("defaultRuntimeMode")}
                   trailing={
                     pendingWrites === 0 && uniform("defaultRuntimeMode") === null ? (
@@ -445,7 +445,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   ))}
                 </SettingsSection>
                 <SettingsSection
-                  title={gt("Response streaming")}
+                  title={gt`Response streaming`}
                   footer={managed("responseStreamingMode")}
                   trailing={
                     pendingWrites === 0 && uniform("responseStreamingMode") === null ? (
@@ -465,13 +465,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     />
                   ))}
                 </SettingsSection>
-                <SettingsSection title={gt("Preview browser")}>
+                <SettingsSection title={gt`Preview browser`}>
                   <SettingsSwitchRow
                     icon="globe"
-                    label={gt("Agent browser access")}
+                    label={gt`Agent browser access`}
                     subtitle={managedSubtitle(
                       "enableAgentBrowserAccess",
-                      gt("Allow agents to use the in-app preview browser."),
+                      gt`Allow agents to use the in-app preview browser.`,
                     )}
                     value={uniform("enableAgentBrowserAccess")}
                     disabled={disabledFor("enableAgentBrowserAccess")}
@@ -479,7 +479,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                 </SettingsSection>
                 <SettingsSection
-                  title={gt("Agent thread history")}
+                  title={gt`Agent thread history`}
                   trailing={
                     pendingWrites === 0 && uniform("agentThreadHistoryAccess") === null ? (
                       <MixedValuesLabel projectSelected={projectSelected} />
@@ -502,7 +502,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   </Text>
                 </SettingsSection>
                 {/* The stepper shows mixed values itself, so the section has no Mixed label. */}
-                <SettingsSection title={gt("Recent turns in full")}>
+                <SettingsSection title={gt`Recent turns in full`}>
                   <RecentTurnsStepperRow
                     projectSelected={projectSelected}
                     value={uniform("agentThreadHistoryRecentTurns")}
@@ -523,28 +523,26 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                 )}
                 {projectSelected ? null : <IssueTrackerSection environments={selectedTargets} />}
-                <SettingsSection title={gt("Pull requests")}>
+                <SettingsSection title={gt`Pull requests`}>
                   <SettingsSwitchRow
                     icon={PullRequestGlyph.merged}
-                    label={gt("Remove agent credits when merging")}
+                    label={gt`Remove agent credits when merging`}
                     subtitle={managedSubtitle(
                       "removeAgentCreditsOnMerge",
-                      gt(
-                        "Remove recognized agent credits from merge and squash messages on hosts that support it, keeping human co-authors. Includes auto-merge. Excludes merge queues, stack merges, and existing commits.",
-                      ),
+                      gt`Remove recognized agent credits from merge and squash messages on hosts that support it, keeping human co-authors. Includes auto-merge. Excludes merge queues, stack merges, and existing commits.`,
                     )}
                     value={uniform("removeAgentCreditsOnMerge")}
                     disabled={disabledFor("removeAgentCreditsOnMerge")}
                     onValueChange={(value) => write({ removeAgentCreditsOnMerge: value })}
                   />
                 </SettingsSection>
-                <SettingsSection title={gt("Default branch")}>
+                <SettingsSection title={gt`Default branch`}>
                   <SettingsSwitchRow
                     icon="arrow.down.circle"
-                    label={gt("Automatically pull")}
+                    label={gt`Automatically pull`}
                     subtitle={managedSubtitle(
                       "defaultAutoPull",
-                      gt("Keep the default branch current when there are no local changes."),
+                      gt`Keep the default branch current when there are no local changes.`,
                     )}
                     value={uniform("defaultAutoPull")}
                     disabled={disabledFor("defaultAutoPull")}
@@ -553,7 +551,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                 </SettingsSection>
                 {projectSelected && supportsGitHubAccounts && gitHubAccounts.length > 0 ? (
                   <SettingsSection
-                    title={gt("GitHub account")}
+                    title={gt`GitHub account`}
                     trailing={
                       pendingWrites === 0 && gitHubAccountUniform.mixed ? (
                         <MixedValuesLabel projectSelected />
@@ -561,10 +559,8 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     }
                   >
                     <SettingsChoiceRow
-                      label={gt("Inherit", { $context: "use the inherited value" })}
-                      description={gt(
-                        "Use the environment's account rules, or the active gh account.",
-                      )}
+                      label={gt({ context: "use the inherited value" })`Inherit`}
+                      description={gt`Use the environment's account rules, or the active gh account.`}
                       selected={
                         !gitHubAccountUniform.mixed && gitHubAccountUniform.value === undefined
                       }
@@ -578,8 +574,8 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                         label={account.account}
                         description={
                           account.active
-                            ? gt("The active gh account on this machine.")
-                            : gt("Run gh commands in this project's checkouts as this account.")
+                            ? gt`The active gh account on this machine.`
+                            : gt`Run gh commands in this project's checkouts as this account.`
                         }
                         selected={
                           !gitHubAccountUniform.mixed &&
@@ -594,7 +590,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                 ) : null}
                 {!projectSelected && supportsGitHubAccounts && gitHubRules.length > 0 ? (
                   <SettingsSection
-                    title={gt("GitHub account rules")}
+                    title={gt`GitHub account rules`}
                     trailing={
                       gitHubRulesUniform ? null : <MixedValuesLabel projectSelected={false} />
                     }
@@ -621,14 +617,11 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     </Text>
                   </SettingsSection>
                 ) : null}
-                <SettingsSection title={gt("Clones")}>
+                <SettingsSection title={gt`Clones`}>
                   <SettingsSwitchRow
                     icon="folder"
-                    label={gt("Clone into host folders")}
-                    subtitle={gt("Clones go to {path} under the Add project folder, like {tool}.", {
-                      path: "github.com/owner/repo",
-                      tool: "ghq",
-                    })}
+                    label={gt`Clone into host folders`}
+                    subtitle={gt`Clones go to ${{ path: "github.com/owner/repo" }} under the Add project folder, like ${{ tool: "ghq" }}.`}
                     value={uniform("ghqCloneLayout")}
                     disabled={disabledFor("ghqCloneLayout")}
                     onValueChange={(value) => write({ ghqCloneLayout: value })}
@@ -639,15 +632,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
 
             {props.page === "worktrees" ? (
               <>
-                <SettingsSection title={gt("New worktrees")}>
+                <SettingsSection title={gt`New worktrees`}>
                   <SettingsSwitchRow
                     icon="arrow.triangle.branch"
-                    label={gt("Start from remote")}
+                    label={gt`Start from remote`}
                     subtitle={managedSubtitle(
                       "newWorktreesStartFromOrigin",
-                      gt(
-                        "Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.",
-                      ),
+                      gt`Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.`,
                     )}
                     value={uniform("newWorktreesStartFromOrigin")}
                     disabled={disabledFor("newWorktreesStartFromOrigin")}
@@ -655,7 +646,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                 </SettingsSection>
                 <SettingsSection
-                  title={gt("Worktree submodules")}
+                  title={gt`Worktree submodules`}
                   footer={managed("worktreeSubmodules")}
                   trailing={
                     pendingWrites === 0 && isMixed("worktreeSubmodules") ? (
@@ -706,13 +697,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   />
                 ) : null}
                 {!projectSelected ? (
-                  <SettingsSection title={gt("Manage environments")}>
+                  <SettingsSection title={gt`Manage environments`}>
                     {selectedTargets.map((target) => (
                       <SettingsRow
                         key={target.environmentId}
                         icon="server.rack"
                         label={target.label}
-                        value={gt("Server and provider updates")}
+                        value={gt`Server and provider updates`}
                         onPress={() =>
                           navigation.navigate("SettingsEnvironmentDetail", {
                             environmentId: target.environmentId,
@@ -722,17 +713,15 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     ))}
                   </SettingsSection>
                 ) : null}
-                <SettingsSection title={gt("Updates")}>
+                <SettingsSection title={gt`Updates`}>
                   <SettingsSwitchRow
                     icon="arrow.clockwise"
-                    label={gt("Check provider updates")}
+                    label={gt`Check provider updates`}
                     subtitle={managedSubtitle(
                       "enableProviderUpdateChecks",
                       projectSelected
-                        ? gt("Environment-wide setting. Select All projects to change it.")
-                        : gt(
-                            "Check installed provider CLIs for newer versions and fetch model catalog updates. When off, new models may not appear.",
-                          ),
+                        ? gt`Environment-wide setting. Select All projects to change it.`
+                        : gt`Check installed provider CLIs for newer versions and fetch model catalog updates. When off, new models may not appear.`,
                     )}
                     value={uniform("enableProviderUpdateChecks")}
                     disabled={disabledFor("enableProviderUpdateChecks")}
@@ -741,10 +730,10 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   <View className="border-t border-border-subtle">
                     <SettingsSwitchRow
                       icon="arrow.uturn.forward"
-                      label={gt("Continue after restart")}
+                      label={gt`Continue after restart`}
                       subtitle={managedSubtitle(
                         "continueThreadsAfterServerUpdate",
-                        gt("Resume interrupted threads after an update or restart."),
+                        gt`Resume interrupted threads after an update or restart.`,
                       )}
                       value={uniform("continueThreadsAfterServerUpdate")}
                       disabled={disabledFor("continueThreadsAfterServerUpdate")}
@@ -754,14 +743,12 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   <View className="border-t border-border-subtle">
                     <SettingsSwitchRow
                       icon="bolt.circle"
-                      label={gt("Keep awake while agents work")}
+                      label={gt`Keep awake while agents work`}
                       subtitle={managedSubtitle(
                         "keepAwakeWhileAgentsWork",
                         projectSelected
-                          ? gt("Environment-wide setting. Select All projects to change it.")
-                          : gt(
-                              "Stop the computer from sleeping while agents work. Closing a laptop lid still sleeps it.",
-                            ),
+                          ? gt`Environment-wide setting. Select All projects to change it.`
+                          : gt`Stop the computer from sleeping while agents work. Closing a laptop lid still sleeps it.`,
                       )}
                       value={uniform("keepAwakeWhileAgentsWork")}
                       disabled={disabledFor("keepAwakeWhileAgentsWork")}
@@ -784,8 +771,8 @@ function MixedValuesLabel(props: { readonly projectSelected: boolean }) {
     <Text
       accessibilityLabel={
         props.projectSelected
-          ? gt("Selected project checkouts use different values")
-          : gt("Selected environments use different values")
+          ? gt`Selected project checkouts use different values`
+          : gt`Selected environments use different values`
       }
       className="px-2 text-sm text-foreground-muted android:px-4"
     >
@@ -801,8 +788,8 @@ function RecentTurnsStepperRow(props: {
   readonly onValueChange: (value: number) => void;
 }) {
   const gt = useGT();
-  const label = gt("Recent turns in full");
-  const subtitle = gt("Earlier turns are reduced to one-line outcomes.");
+  const label = gt`Recent turns in full`;
+  const subtitle = gt`Earlier turns are reduced to one-line outcomes.`;
   // Mixed values resolve to the default in one tap, like a mixed switch resolves to on.
   if (props.value === null) {
     const fallback = DEFAULT_SERVER_SETTINGS.agentThreadHistoryRecentTurns;
@@ -816,12 +803,8 @@ function RecentTurnsStepperRow(props: {
         <Pressable
           accessibilityLabel={
             props.projectSelected
-              ? gt("Set recent turns in full to {count} for selected project checkouts", {
-                  count: fallback,
-                })
-              : gt("Set recent turns in full to {count} for selected environments", {
-                  count: fallback,
-                })
+              ? gt`Set recent turns in full to ${{ count: fallback }} for selected project checkouts`
+              : gt`Set recent turns in full to ${{ count: fallback }} for selected environments`
           }
           accessibilityRole="button"
           disabled={props.disabled}
@@ -829,7 +812,7 @@ function RecentTurnsStepperRow(props: {
           onPress={() => props.onValueChange(fallback)}
         >
           <Text className="text-sm font-t3-medium text-foreground">
-            {gt("Mixed · Set {count}", { count: fallback })}
+            {gt`Mixed · Set ${{ count: fallback }}`}
           </Text>
         </Pressable>
       </SettingsControlRow>
@@ -846,7 +829,7 @@ function RecentTurnsStepperRow(props: {
     >
       <View className="flex-row items-center gap-3">
         <Pressable
-          accessibilityLabel={gt("Fewer recent turns")}
+          accessibilityLabel={gt`Fewer recent turns`}
           accessibilityRole="button"
           disabled={props.disabled || value <= 0}
           className="size-9 items-center justify-center rounded-full bg-subtle active:opacity-70 disabled:opacity-40"
@@ -855,13 +838,13 @@ function RecentTurnsStepperRow(props: {
           <Text className="text-lg text-foreground">−</Text>
         </Pressable>
         <Text
-          accessibilityLabel={gt("{count} recent turns in full", { count: value })}
+          accessibilityLabel={gt`${{ count: value }} recent turns in full`}
           className="min-w-6 text-center text-base text-foreground"
         >
           {String(value)}
         </Text>
         <Pressable
-          accessibilityLabel={gt("More recent turns")}
+          accessibilityLabel={gt`More recent turns`}
           accessibilityRole="button"
           disabled={props.disabled || value >= AGENT_THREAD_HISTORY_RECENT_TURNS_MAX}
           className="size-9 items-center justify-center rounded-full bg-subtle active:opacity-70 disabled:opacity-40"

@@ -29,6 +29,7 @@ import {
   ensureSshEnvironment,
   fetchSshEnvironmentDescriptor,
   fetchSshSessionState,
+  releaseSshTunnelClaim,
   resolveSshHost,
   resolveSshPasswordPrompt,
   subscribeSshEnvironmentOutput,
@@ -146,6 +147,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(disconnectSshEnvironment);
   yield* ipc.handle(subscribeSshEnvironmentOutput);
   yield* ipc.handle(unsubscribeSshEnvironmentOutput);
+  yield* ipc.handle(releaseSshTunnelClaim);
   yield* ipc.handle(fetchSshEnvironmentDescriptor);
   yield* ipc.handle(bootstrapSshBearerSession);
   yield* ipc.handle(fetchSshSessionState);

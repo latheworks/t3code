@@ -63,6 +63,8 @@ export const ServerProviderUsageLimits = Schema.Struct({
       url: TrimmedNonEmptyString,
     }),
   ),
+  /** Limits need Lathe to read the provider's sign-in, and the user has not allowed usage access yet. */
+  needsUsageAccess: Schema.optional(Schema.Literal(true)),
   unavailable: Schema.optional(
     Schema.Struct({
       reason: Schema.Literals(["unsupported", "probeFailed"]),
@@ -231,6 +233,8 @@ export const UsageLimitSourceSnapshot = Schema.Struct({
   checkedAt: IsoDateTime,
   accounts: ForwardCompatibleArray(UsageLimitSourceAccount),
   quotaAccounts: Schema.optional(ForwardCompatibleArray(HttpQuotaAccount)),
+  /** Hub provider names of enabled accounts that Lathe cannot read. */
+  unreadProviders: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   error: Schema.optional(TrimmedNonEmptyString),
   /** Present on `modelproxy` sources, even while signed out. */
   proxy: Schema.optional(UsageLimitSourceProxyStatus),

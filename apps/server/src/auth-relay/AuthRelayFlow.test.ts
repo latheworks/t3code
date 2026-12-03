@@ -75,6 +75,7 @@ const makeHarness = Effect.fn("makeHarness")(function* (
 ) {
   const authenticated = yield* Deferred.make<void, SignInFailure>();
   const readied = yield* Deferred.make<void>();
+  const signInClosed = yield* Deferred.make<void>();
   const events: string[] = [];
   let forwarded = 0;
   const flow = yield* makeAuthRelayFlow<DriverError>({
@@ -98,7 +99,11 @@ const makeHarness = Effect.fn("makeHarness")(function* (
     signIn: (handle) =>
       Effect.gen(function* () {
         events.push("sign-in");
-        yield* Effect.addFinalizer(() => Effect.sync(() => void events.push("sign-in-close")));
+        yield* Effect.addFinalizer(() =>
+          Effect.sync(() => void events.push("sign-in-close")).pipe(
+            Effect.andThen(Deferred.succeed(signInClosed, undefined)),
+          ),
+        );
         yield* options.beforeReady ?? Effect.void;
         yield* handle.ready;
         yield* Deferred.succeed(readied, undefined);
@@ -123,7 +128,7 @@ const makeHarness = Effect.fn("makeHarness")(function* (
         forwarded += 1;
       }),
   });
-  return { flow, authenticated, readied, events, forwarded: () => forwarded };
+  return { flow, authenticated, readied, signInClosed, events, forwarded: () => forwarded };
 });
 
 it.layer(Layer.merge(NodeServices.layer, NodeCrypto.layer))("AuthRelayFlow", (it) => {
@@ -284,6 +289,8 @@ it.layer(Layer.merge(NodeServices.layer, NodeCrypto.layer))("AuthRelayFlow", (it
       yield* Deferred.succeed(gate, undefined);
       const failed = yield* phase(harness.flow, "failed");
       assert.include(failed.message ?? "", "Could not deliver");
+      // The flow publishes "failed" before it interrupts the sign-in, from a forked fiber.
+      yield* Deferred.await(harness.signInClosed);
       assert.include(harness.events, "sign-in-close");
     }),
   );

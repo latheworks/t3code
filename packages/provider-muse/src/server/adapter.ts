@@ -25,6 +25,7 @@ import {
   type ThreadId,
 } from "@lathe/contracts";
 import type { MuseSettings } from "../settings.ts";
+import { imageMimeTypeFromBytes } from "@lathe/shared/image";
 import { AgentScope } from "@lathe/shared/AgentScope";
 import { getModelSelectionStringOptionValue } from "@lathe/shared/model";
 import { formatDuration } from "@lathe/shared/orchestrationTiming";
@@ -2070,7 +2071,7 @@ export const makeMuseAdapterV2 = Effect.fn("makeMuseAdapterV2")(function* (
             parts.push({
               type: "image",
               base64Data: Buffer.from(bytes).toString("base64"),
-              mediaType: attachment.mimeType,
+              mediaType: imageMimeTypeFromBytes(bytes) ?? attachment.mimeType,
             });
           }
         if (!parts.length) return yield* protocolError("Muse needs text or an image");

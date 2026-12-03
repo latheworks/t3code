@@ -6,7 +6,7 @@ import {
 
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
   useScopedSettings,
@@ -38,6 +38,7 @@ const AGENT_THREAD_HISTORY_RECENT_TURNS_OPTIONS = Array.from(
 
 /** Fork: how much of other threads agents may read through the Lathe MCP thread tools. */
 export function AgentThreadHistorySettings() {
+  const searchableSetting = useSearchableSetting();
   const { connectedEnvironments } = useSettingsScope();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();

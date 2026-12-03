@@ -55,23 +55,23 @@ function DiagramCanvas({
     <>
       <div
         className="flex flex-wrap items-center gap-1 border-b border-border px-4 py-2"
-        aria-label={gt("Diagram controls")}
+        aria-label={gt`Diagram controls`}
       >
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={gt("Zoom out")}
+          aria-label={gt`Zoom out`}
           onClick={() => controls.current?.zoom(1 / 1.2)}
         >
           <ZoomOutIcon />
         </Button>
-        <output className="w-14 text-center text-xs tabular-nums" aria-label={gt("Zoom level")}>
+        <output className="w-14 text-center text-xs tabular-nums" aria-label={gt`Zoom level`}>
           {Math.round(scale * 100)}%
         </output>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={gt("Zoom in")}
+          aria-label={gt`Zoom in`}
           onClick={() => controls.current?.zoom(1.2)}
         >
           <ZoomInIcon />
@@ -90,27 +90,25 @@ function DiagramCanvas({
         <Button
           variant="ghost"
           size="sm"
-          aria-label={
-            theme === "dark" ? gt("Switch diagram to light") : gt("Switch diagram to dark")
-          }
+          aria-label={theme === "dark" ? gt`Switch diagram to light` : gt`Switch diagram to dark`}
           aria-pressed={theme === "light"}
           onClick={onToggleTheme}
         >
           {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-          {theme === "dark" ? gt("Light") : gt("Dark")}
+          {theme === "dark" ? gt`Light` : gt`Dark`}
         </Button>
       </div>
       <div
         ref={canvas}
         tabIndex={0}
         role="region"
-        aria-label={gt("Diagram canvas")}
+        aria-label={gt`Diagram canvas`}
         aria-describedby="mermaid-viewer-help"
         data-diagram-theme={theme}
         className="relative min-h-0 flex-1 touch-none cursor-grab overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         style={{ backgroundColor: CANVAS_BACKGROUND[theme] }}
       >
-        <img ref={image} src={imageSource} alt={gt("Mermaid diagram")} draggable={false} />
+        <img ref={image} src={imageSource} alt={gt`Mermaid diagram`} draggable={false} />
       </div>
       <p
         id="mermaid-viewer-help"
@@ -179,8 +177,8 @@ export function ExpandedDiagram({
       {failed ? (
         <p role="status" className="border-t border-border px-4 py-2 text-xs text-destructive">
           {viewerTheme === "dark"
-            ? gt("The dark version could not be rendered.")
-            : gt("The light version could not be rendered.")}
+            ? gt`The dark version could not be rendered.`
+            : gt`The light version could not be rendered.`}
         </p>
       ) : null}
     </>
@@ -248,7 +246,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
   const error =
     pending || current?.error === undefined
       ? undefined
-      : (current.error ?? gt("The diagram could not be rendered."));
+      : (current.error ?? gt`The diagram could not be rendered.`);
   const copy = async () => {
     try {
       await writeTextToClipboard(source);
@@ -278,7 +276,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={showSource ? gt("View diagram") : gt("View source")}
+            aria-label={showSource ? gt`View diagram` : gt`View source`}
             aria-pressed={showSource}
             onClick={() => setShowSource(!showSource)}
           >
@@ -287,7 +285,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={copied ? gt("Source copied") : gt("Copy source")}
+            aria-label={copied ? gt`Source copied` : gt`Copy source`}
             onClick={() => void copy()}
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
@@ -295,14 +293,14 @@ export const MermaidDiagram = memo(function MermaidDiagram({
           {svg && (
             <Dialog>
               <DialogTrigger
-                render={<Button variant="ghost" size="sm" aria-label={gt("Expand diagram")} />}
+                render={<Button variant="ghost" size="sm" aria-label={gt`Expand diagram`} />}
               >
                 <ExpandIcon />
                 <T>Expand</T>
               </DialogTrigger>
               <DialogPopup
                 className="flex h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-none flex-col overflow-hidden"
-                aria-label={gt("Mermaid diagram")}
+                aria-label={gt`Mermaid diagram`}
                 aria-describedby="mermaid-viewer-help"
                 bottomStickOnMobile={false}
                 initialFocus={false}
@@ -363,7 +361,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
           role="status"
           className="flex min-h-32 items-center justify-center p-6 text-xs text-muted-foreground"
         >
-          {pending ? gt("Waiting for diagram…") : gt("Rendering diagram…")}
+          {pending ? gt`Waiting for diagram…` : gt`Rendering diagram…`}
         </div>
       ) : null}
       {showSource || error || copyError ? (
@@ -374,7 +372,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
         <img
           className="mx-auto block max-h-[420px] max-w-full p-5"
           src={imageSource}
-          alt={gt("Mermaid diagram")}
+          alt={gt`Mermaid diagram`}
         />
       ) : null}
       {/* While find is open the source stays searchable; a selected match here shows it. */}

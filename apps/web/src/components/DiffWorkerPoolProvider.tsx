@@ -9,6 +9,7 @@ import { getRenderedAppearance, subscribeRenderedAppearance } from "../hooks/use
 import { resolveDiffThemeName } from "../lib/diffRendering";
 import { getSyntaxThemePreview, subscribeSyntaxThemePreview } from "../lib/syntaxThemePreview";
 import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
+import { subscribeToThemeSyntax } from "../themePalette";
 
 export class DiffWorkerError extends Schema.TaggedError<DiffWorkerError>()("DiffWorkerError", {
   operation: Schema.Literals(["create-worker", "get-render-options", "set-render-options"]),
@@ -81,17 +82,16 @@ function createDiffWorkerPool(poolSize: number) {
       useTokenTransformer: true,
     },
   );
+  const apply = () => applyDiffWorkerTheme(pool);
+  const unsubscribes = [
+    subscribeRenderedAppearance(apply),
+    subscribeClientSettings(apply),
+    subscribeSyntaxThemePreview(apply),
+    subscribeToThemeSyntax(apply),
+  ];
   return {
     pool,
-    unsubscribeTheme: (() => {
-      const apply = () => applyDiffWorkerTheme(pool);
-      const unsubscribes = [
-        subscribeRenderedAppearance(apply),
-        subscribeClientSettings(apply),
-        subscribeSyntaxThemePreview(apply),
-      ];
-      return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
-    })(),
+    unsubscribeTheme: () => unsubscribes.forEach((unsubscribe) => unsubscribe()),
     consumers: 0,
     idleTimer: undefined,
   };

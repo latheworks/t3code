@@ -39,6 +39,7 @@ const makeFailedProcess = (input: { readonly stdout: string; readonly stderr?: s
     stderr: stderrStream,
     all: Stream.empty,
     exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(1)),
+    exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(1) }),
     isRunning: Effect.succeed(false),
     kill: () => Effect.void,
     stdin: Sink.drain,
@@ -55,6 +56,7 @@ const makeExitedProcess = (stdout: string) =>
     stderr: Stream.empty,
     all: Stream.empty,
     exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+    exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(0) }),
     isRunning: Effect.succeed(false),
     kill: () => Effect.void,
     stdin: Sink.drain,
@@ -65,17 +67,19 @@ const makeExitedProcess = (stdout: string) =>
 
 const makeNeverFinishingProcess = (stderr: Stream.Stream<Uint8Array> = Stream.empty) => {
   let finish: ((exitCode: ChildProcessSpawner.ExitCode) => void) | null = null;
+  const exitCode = Effect.callback<ChildProcessSpawner.ExitCode>((resume) => {
+    finish = (code) => resume(Effect.succeed(code));
+    return Effect.sync(() => {
+      finish = null;
+    });
+  });
   return ChildProcessSpawner.makeHandle({
     pid: ChildProcessSpawner.ProcessId(123),
     stdout: Stream.empty,
     stderr,
     all: Stream.empty,
-    exitCode: Effect.callback<ChildProcessSpawner.ExitCode>((resume) => {
-      finish = (exitCode) => resume(Effect.succeed(exitCode));
-      return Effect.sync(() => {
-        finish = null;
-      });
-    }),
+    exitCode,
+    exitStatus: Effect.map(exitCode, (code) => ({ _tag: "Exited", code })),
     isRunning: Effect.succeed(true),
     kill: () =>
       Effect.sync(() => {
@@ -225,6 +229,7 @@ describe("ssh command", () => {
           stderr: Stream.empty,
           all: Stream.empty,
           exitCode: Deferred.await(exited),
+          exitStatus: Effect.map(Deferred.await(exited), (code) => ({ _tag: "Exited", code })),
           isRunning: Effect.map(Deferred.isDone(exited), (done) => !done),
           kill: () => Effect.void,
           stdin: Sink.drain,
@@ -558,6 +563,7 @@ describe("ssh command", () => {
           ),
           all: Stream.empty,
           exitCode: Effect.never,
+          exitStatus: Effect.never,
           isRunning: Effect.succeed(true),
           kill: () => Effect.void,
           stdin: Sink.drain,

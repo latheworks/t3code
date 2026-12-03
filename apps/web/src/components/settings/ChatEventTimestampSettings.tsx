@@ -5,7 +5,7 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 const STYLE_LABELS: Record<ChatEventTimestampStyle, string> = {
@@ -17,6 +17,7 @@ const STYLES = Object.keys(STYLE_LABELS) as ChatEventTimestampStyle[];
 
 /** Fork setting: always show local event times in the chat timeline. */
 export function ChatEventTimestampSettings() {
+  const searchableSetting = useSearchableSetting();
   const enabled = useScopedSettings((settings) => settings.chatEventTimestampsEnabled);
   const style = useScopedSettings((settings) => settings.chatEventTimestampStyle);
   const seconds = useScopedSettings((settings) => settings.chatEventTimestampSeconds);

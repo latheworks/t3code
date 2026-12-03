@@ -51,8 +51,8 @@ export function UsageProviderSettings({
     kind === "cliproxy"
       ? CLI_PROXY_NAME
       : kind === "http"
-        ? gt("HTTP quota source")
-        : gt("modelproxy gateway");
+        ? gt`HTTP quota source`
+        : gt`modelproxy gateway`;
   const [adding, setAdding] = useState(false);
   const entries = Object.entries(sources);
 
@@ -70,7 +70,7 @@ export function UsageProviderSettings({
         }
       >
         {entries.length === 0 ? (
-          <SettingsRow title={gt("No usage sources configured.")} />
+          <SettingsRow title={gt`No usage sources configured.`} />
         ) : (
           entries.map(([id, source]) => {
             const label = source.label?.trim() || source.url;
@@ -83,7 +83,7 @@ export function UsageProviderSettings({
                   <span className="break-all">
                     {source.enabled
                       ? kindName(source.kind)
-                      : gt("{name} · Disabled", { name: kindName(source.kind) })}
+                      : gt`${{ name: kindName(source.kind) }} · Disabled`}
                     {label !== source.url ? ` · ${source.url}` : ""}
                     {source.kind === "modelproxy" ? (
                       <GatewayAuthStatus snapshot={snapshot} />

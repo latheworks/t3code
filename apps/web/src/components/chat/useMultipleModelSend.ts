@@ -1,4 +1,4 @@
-import { msg } from "gt-react";
+import { msg, plural, part } from "gt-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import {
@@ -8,7 +8,6 @@ import {
   type ThreadId,
 } from "@lathe/contracts";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { deriveThreadTitleSeed } from "@lathe/client-runtime/operations";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { useNavigate } from "@tanstack/react-router";
@@ -33,6 +32,7 @@ import {
   boundAttachmentIds,
   buildBootstrapCreateThread,
   type ComposerSendSnapshot,
+  deriveComposerSendTitle,
   type makeThreadErrorSetter,
   withMessageContext,
 } from "../ChatView.logic";
@@ -132,7 +132,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     } | null;
     readonly draftChangedDuringPreparation: () => boolean;
   }) => {
-    const { attachments: attachmentsSnapshot, messageText } = sendSnapshot;
+    const { attachments: attachmentsSnapshot } = sendSnapshot;
     const failedSelections: ModelSelection[] = [];
     let clearedDraft = false;
     let releasedComposer = false;
@@ -151,9 +151,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
       const context = buildOutgoingMessageContext(
         boundAttachmentIds(attachments, attachmentsSnapshot),
       );
-      const title =
-        continuation?.titleSeed ||
-        deriveThreadTitleSeed({ text: messageText, attachments: attachmentsSnapshot }, m);
+      const title = continuation?.titleSeed || deriveComposerSendTitle(sendSnapshot);
       clearComposerDraftContent(composerDraftTarget);
       if (currentRouteThreadKeyRef.current === routeThreadKey) {
         promptRef.current = "";
@@ -178,6 +176,9 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
               routeThreadKey,
               target.selection.instanceId,
               target.selection.model,
+              sendSnapshot.messageText,
+              // Context IDs survive draft restoration and attachment re-uploads.
+              context?.records.map((record) => record.contextId) ?? [],
             ]),
             model: target.selection.model,
             uncertainSubmissions: uncertainSubmissionsRef.current,
@@ -243,10 +244,13 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
           stackedThreadToast({
             type: "success",
             title: m(
-              msg(
-                "{count, plural, one {Started {count} thread in background} other {Started {count} threads in background}}",
+              msg`${plural(
                 { count: startedCount },
-              ),
+                {
+                  one: part`Started ${{ count: startedCount }} thread in background`,
+                  other: part`Started ${{ count: startedCount }} threads in background`,
+                },
+              )}`,
             ),
           }),
         );

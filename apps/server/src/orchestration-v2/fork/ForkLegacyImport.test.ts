@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -15,7 +16,10 @@ const databaseLayer = SqlitePersistence.layerMemory;
 const storesProvided = Layer.mergeAll(
   databaseLayer,
   EventStore.layer.pipe(Layer.provideMerge(databaseLayer)),
-  ProjectionStore.layer.pipe(Layer.provideMerge(databaseLayer)),
+  ProjectionStore.layer.pipe(
+    Layer.provide(NodeCrypto.layerDigest),
+    Layer.provideMerge(databaseLayer),
+  ),
 );
 const eventSinkProvided = EventSink.layer.pipe(Layer.provide(storesProvided));
 const TestLayer = Layer.mergeAll(

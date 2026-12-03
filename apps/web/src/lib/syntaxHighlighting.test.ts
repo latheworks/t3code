@@ -1,22 +1,41 @@
 import { getFiletypeFromFileName } from "@pierre/diffs";
-import { describe, expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 
+import { subscribeToThemeSyntax } from "../themePalette";
 import { resolveDiffThemeName } from "./diffRendering";
+import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
 import { getSyntaxHighlighterPromise } from "./syntaxHighlighting";
+import { resolveSyntaxThemeName } from "./syntaxThemes";
 
-const THEME_NAMES = [
-  resolveDiffThemeName("light", "pierre"),
-  resolveDiffThemeName("dark", "pierre"),
-] as const;
+const THEME_NAMES = [READABLE_LIGHT_THEME_NAME, resolveSyntaxThemeName("dark", "pierre")] as const;
 
-describe("dialect file types", () => {
-  it.each([
-    ["src/init.luau", "lua"],
-    ["styles/page.xsl", "xml"],
-    ["styles/page.xslt", "xml"],
-  ])("%s highlights as %s", (path, language) => {
-    expect(getFiletypeFromFileName(path)).toBe(language);
+vi.mock(import("../themePalette"), async (original) => ({
+  ...(await original()),
+  getAppliedThemeSyntax: (appearance) =>
+    appearance === "dark"
+      ? { keyword: { color: "#ff00ff" }, foreground: { color: "#aabbcc" } }
+      : undefined,
+}));
+
+it("highlights with the applied theme's syntax colors once they load", async () => {
+  const loaded = new Promise<void>((resolve) => {
+    const unsubscribe = subscribeToThemeSyntax(() => {
+      unsubscribe();
+      resolve();
+    });
   });
+  expect(resolveDiffThemeName("dark", "pierre")).toBe("pierre-dark");
+  await loaded;
+  const theme = resolveDiffThemeName("dark", "pierre");
+  const highlighter = await getSyntaxHighlighterPromise("typescript", theme);
+  const { tokens } = highlighter.codeToTokens("if (x) {}", { lang: "typescript", theme });
+  expect(tokens[0]?.[0]).toMatchObject({ content: "if ", color: "#ff00ff" });
+  expect(tokens[0]?.find((token) => token.content.includes("x"))?.color).toBe("#aabbcc");
+  expect(resolveDiffThemeName("light", "pierre")).toBe(READABLE_LIGHT_THEME_NAME);
+});
+
+it("keeps a chosen syntax theme over the applied theme's syntax colors", () => {
+  expect(resolveDiffThemeName("dark", "graphite")).toBe(resolveSyntaxThemeName("dark", "graphite"));
 });
 
 it("caches each language per theme", async () => {

@@ -8,7 +8,7 @@ import { StageBackdropArt } from "../SidebarStageBackdrop";
 import { LatheWordmark } from "../LatheWordmark";
 import { Switch } from "../ui/switch";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 /**
@@ -16,6 +16,7 @@ import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings"
  * it on the real sidebar header and send button; clicking saves it.
  */
 export function EditionSettingsSection() {
+  const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const hasDesktopBridge = typeof window !== "undefined" && Boolean(window.desktopBridge);

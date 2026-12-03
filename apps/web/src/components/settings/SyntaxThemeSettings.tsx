@@ -7,7 +7,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { SyntaxThemeSwatches } from "../SyntaxThemeSwatches";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 const PREVIEW_MARKDOWN = [
@@ -26,6 +26,7 @@ const PREVIEW_MARKDOWN = [
 
 /** Appearance row that picks the token colors for chat code, files, and diffs. */
 export function SyntaxThemeRow() {
+  const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   // Leaving the page mid-browse must not strand a preview.
