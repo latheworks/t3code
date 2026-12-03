@@ -7,6 +7,7 @@ import {
   type Project,
   type RuntimeRequestId,
   type ThreadId,
+  isDoneHighlightMuted,
 } from "@lathe/contracts";
 import {
   RelayApi,
@@ -365,9 +366,11 @@ function resolveAgentAwarenessRelayPublishSnapshot(input: {
     state?.phase !== projectThreadAwarenessV2(awarenessInput)?.phase;
   return {
     projectId: input.thread.value.projectId,
-    state: snoozedCompletion(input.thread.value, state)
-      ? null
-      : sanitizeRelayAgentActivityState(state),
+    state:
+      snoozedCompletion(input.thread.value, state) ||
+      (state?.phase === "completed" && isDoneHighlightMuted(input.thread.value))
+        ? null
+        : sanitizeRelayAgentActivityState(state),
     subagentWait: childDrivesWait ? input.pendingSubagentRequest : null,
     reason: "snapshot",
   };

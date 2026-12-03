@@ -54,6 +54,8 @@ export const ForkThreadFields = {
   snoozeReminder: Schema.optional(Schema.NullOr(SnoozeReminder)),
   /** The thread whose work this one continues; that thread stays readable to the agent. */
   continuedFromThreadId: Schema.optional(Schema.NullOr(ThreadId)),
+  /** Finished runs leave no Done highlight and send no completion notification. */
+  doneHighlightMuted: Schema.optional(Schema.Boolean),
 } as const;
 
 export type ForkThreadFieldValues = {
@@ -69,6 +71,9 @@ export function pickForkThreadFields(thread: ForkThreadFieldValues): ForkThreadF
     ...(thread.continuedFromThreadId === undefined
       ? {}
       : { continuedFromThreadId: thread.continuedFromThreadId }),
+    ...(thread.doneHighlightMuted === undefined
+      ? {}
+      : { doneHighlightMuted: thread.doneHighlightMuted }),
   };
 }
 
@@ -90,6 +95,10 @@ export const ForkThreadUpdate = Schema.Union([
     kind: Schema.Literal("highlight.set"),
     /** null clears the highlight. */
     color: Schema.NullOr(ThreadHighlightColor),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("done-highlight.set"),
+    muted: Schema.Boolean,
   }),
   Schema.Struct({
     kind: Schema.Literal("dependency.add"),
@@ -142,6 +151,14 @@ export type ForkThreadInternalUpdateCommand = typeof ForkThreadInternalUpdateCom
  * reaches the timeline without starting a run; clients render it as the reminder row.
  */
 export const SNOOZE_REMINDER_NOTICE_TITLE = "Snooze reminder";
+
+/**
+ * A muted thread never shows Done for a finished run. Failures, requests and
+ * plans still surface, because they are decided before this is asked.
+ */
+export const isDoneHighlightMuted = (thread: {
+  readonly doneHighlightMuted?: boolean | undefined;
+}): boolean => thread.doneHighlightMuted === true;
 
 /** Reserved for immutable conversations owned by another Lathe environment. */
 export const isSyncedThreadId = (threadId: string): boolean => threadId.startsWith("t3sync-");

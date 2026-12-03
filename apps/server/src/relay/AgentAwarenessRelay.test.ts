@@ -790,6 +790,32 @@ describe("AgentAwarenessRelay", () => {
       }),
   );
 
+  it.effect.each([
+    ["completed", null],
+    ["failed", "failed"],
+  ] as const)("a done-highlight-muted %s run publishes %s", ([status, phase]) =>
+    Effect.gen(function* () {
+      const { relay, currentShell, publications } = yield* makeTestRelay();
+      yield* Ref.set(currentShell, shell({ doneHighlightMuted: true }));
+      yield* relay.publishThread(THREAD_ID);
+      yield* Ref.set(
+        currentShell,
+        shell({
+          doneHighlightMuted: true,
+          status,
+          latestRunCompletedAt: DateTime.makeUnsafe(NOW),
+        }),
+      );
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.deepEqual(
+        publications.map((publication) => publication.state?.phase ?? null),
+        ["running", phase],
+      );
+    }),
+  );
+
   it.effect("still publishes a completion when the thread settles during the hold", () =>
     Effect.gen(function* () {
       const { relay, currentShell, publications } = yield* makeTestRelay();

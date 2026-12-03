@@ -424,6 +424,20 @@ change under **Settings → Appearance → Custom colors → Highlight palette**
 offers the default twelve. A highlight stays put through pinning, snoozing, and
 settling, and it shows on every device connected to the same environment.
 
+## Stop a thread showing Done
+
+Some threads finish a turn often without needing you, such as one bound to a
+scheduled task that checks for new mail every few minutes. On web and desktop,
+choose **Don't highlight when done** from the thread's menu. Its finished turns
+then leave no Done highlight and send no completion notification, on any device.
+A small bell with a line through it marks the thread in the sidebar. You can
+still open and read it whenever you like.
+
+Failed runs, approvals, questions, and plans ready for review still show and
+notify as usual. **Mark unread** is hidden while the mute is on. Choose
+**Highlight when done** to turn it off. An agent can turn it on or off for you
+too.
+
 ## Snooze until later
 
 To change the choices in the snooze menu, open **Settings → Threads → Snooze options**.

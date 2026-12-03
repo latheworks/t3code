@@ -5,6 +5,8 @@ import { msg } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
 // Fork: roadmap.
 import { ROADMAP_TYPE_LABELS, ROADMAP_TYPES } from "./roadmap/roadmap.logic";
+// Fork: done-highlight mute.
+import { doneHighlightMuteMenuItems } from "./forkDoneHighlightMute";
 
 /**
  * Ids for the per-thread action menu. Snooze presets are dispatched as
@@ -51,7 +53,10 @@ export type ThreadActionMenuId =
   | "roadmap-create"
   | `roadmap-create:${RoadmapItemType | "new-thread"}`
   | "roadmap-attach"
-  | "roadmap-detach";
+  | "roadmap-detach"
+  // Fork: done-highlight mute.
+  | "done-highlight-mute"
+  | "done-highlight-unmute";
 
 export type DraftActionMenuId =
   | "copy"
@@ -150,6 +155,8 @@ export interface ThreadActionMenuState {
   readonly isRunning: boolean;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
+  /** Fork: done-highlight mute. Finished runs leave no Done highlight. */
+  readonly doneHighlightMuted?: boolean;
   readonly supports: {
     readonly settlement: boolean;
     readonly autoSettleOptOut: boolean;
@@ -162,6 +169,8 @@ export interface ThreadActionMenuState {
     readonly dependencies: boolean;
     /** Fork: roadmap. The roadmap home serves a roadmap. */
     readonly roadmap?: boolean;
+    /** Fork: done-highlight mute. */
+    readonly doneHighlightMute?: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Fork: roadmap. The thread's place on the roadmap, read from the roadmap home. */
@@ -437,9 +446,11 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
-    ...(state.hasCompletedRun && !state.isRunning
+    ...(state.hasCompletedRun && !state.isRunning && state.doneHighlightMuted !== true
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")), icon: "mail-open" }]
       : []),
+    // Fork: done-highlight mute.
+    ...doneHighlightMuteMenuItems(state, resolve),
     ...(state.canShareWithGuest
       ? [{ id: "share-guest" as const, label: resolve(msg("Share with guest")), icon: "user-plus" }]
       : []),
