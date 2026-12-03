@@ -16,6 +16,7 @@ import type * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import { LATHE_COPIES_HOSTED_THREAD_LINKS } from "@lathe/shared/forkThreadLinks";
+import type { McpToolExposureMode } from "@lathe/provider-core/server/mcpSession";
 import { formatThreadLink, hostedThreadLink } from "@lathe/shared/threadLinks";
 
 const ALL_MCP_CAPABILITIES = [
@@ -177,6 +178,8 @@ export interface McpInvocationScope {
   readonly origin?: string | undefined;
   /** False when the calling thread's project is on no forge Lathe reads; `/mcp` reads it per request. */
   readonly forge?: boolean;
+  /** Set from `lathe-tool-exposure` when an ACP client defers optional Lathe MCP tools. */
+  readonly toolExposure?: McpToolExposureMode | undefined;
 }
 
 /**
@@ -240,6 +243,16 @@ export const hiddenFromThreads = (): boolean => {
   const fiber = Fiber.getCurrent();
   const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
   return scope?.thread === undefined;
+};
+
+/**
+ * `McpSchema.EnabledWhen` for tools one environment calls on another over a link, which no agent
+ * and no other outside client is offered. Discovery only: the handler refuses the call too.
+ */
+export const linkedCallersOnly = (): boolean => {
+  const fiber = Fiber.getCurrent();
+  const scope = fiber && Context.getOrUndefined(fiber.context, McpInvocationContext);
+  return scope?.client?.linked === true;
 };
 
 /** `McpSchema.EnabledWhen` for tools that only serve links, hidden while the beta is off. */

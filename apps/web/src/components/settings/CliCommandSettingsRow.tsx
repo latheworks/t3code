@@ -16,9 +16,9 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 const FAILURE_TITLES = {
-  install: msg("Could not install {cli}", { cli: FORK_IDENTITY.cliBin }),
-  uninstall: msg("Could not remove {cli}", { cli: FORK_IDENTITY.cliBin }),
-  addToPath: msg("Could not add {cli} to PATH", { cli: FORK_IDENTITY.cliBin }),
+  install: msg`Could not install ${{ cli: FORK_IDENTITY.cliBin }}`,
+  uninstall: msg`Could not remove ${{ cli: FORK_IDENTITY.cliBin }}`,
+  addToPath: msg`Could not add ${{ cli: FORK_IDENTITY.cliBin }} to PATH`,
 } as const;
 
 /** The desktop `lathe` command's state, and its actions with a toast on failure. */
@@ -63,43 +63,26 @@ export function CliCommandSettingsRow() {
   const installed = state.installedPath !== null;
   const description = state.shadowedBy
     ? resolve(
-        msg("Another {cli} at {path} runs first in a new terminal. Remove it to use {product}'s.", {
-          cli: FORK_IDENTITY.cliBin,
-          path: state.shadowedBy,
-          product: FORK_IDENTITY.productBaseName,
-        }),
+        msg`Another ${{ cli: FORK_IDENTITY.cliBin }} at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use ${{ product: FORK_IDENTITY.productBaseName }}'s.`,
       )
     : !installed
       ? resolve(
-          msg("Run {product}'s CLI as `{cli}` from any terminal.", {
-            cli: FORK_IDENTITY.cliBin,
-            product: FORK_IDENTITY.productBaseName,
-          }),
+          msg`Run ${{ product: FORK_IDENTITY.productBaseName }}'s CLI as \`${{ cli: FORK_IDENTITY.cliBin }}\` from any terminal.`,
         )
       : state.onPath
         ? resolve(
-            msg("Installed at {path}. Open a new terminal to use it.", {
-              path: state.installedPath,
-            }),
+            msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,
           )
         : state.pathSetup?.added
           ? resolve(
-              msg(
-                "Installed at {path} and added to PATH in {file}. Open a new terminal to use it.",
-                { path: state.installedPath, file: state.pathSetup.file },
-              ),
+              msg`Installed at ${{ path: state.installedPath }} and added to PATH in ${{ file: state.pathSetup.file }}. Open a new terminal to use it.`,
             )
           : state.pathSetup
             ? resolve(
-                msg("Installed at {path}, which is not on your PATH yet.", {
-                  path: state.installedPath,
-                }),
+                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
               )
             : resolve(
-                msg(
-                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `{cli}`.",
-                  { cli: FORK_IDENTITY.cliBin, path: state.installedPath },
-                ),
+                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`${{ cli: FORK_IDENTITY.cliBin }}\`.`,
               );
 
   return (
@@ -120,8 +103,8 @@ export function CliCommandSettingsRow() {
             onClick={() => run(installed ? "uninstall" : "install")}
           >
             {installed
-              ? resolve(msg("Remove", { $context: "verb, uninstalls the lathe command" }))
-              : resolve(msg("Install", { $context: "verb, installs the lathe command" }))}
+              ? resolve(msg({ context: "verb, uninstalls the lathe command" })`Remove`)
+              : resolve(msg({ context: "verb, installs the lathe command" })`Install`)}
           </Button>
         </div>
       }

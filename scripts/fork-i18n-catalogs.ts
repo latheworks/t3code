@@ -17,7 +17,7 @@ import { renameForkText } from "./lib/forkRenameCodemod.ts";
 const GENERATE: Record<string, readonly [string, ...string[]]> = {
   "apps/web": ["node_modules/.bin/gt", "generate"],
   "apps/mobile": ["node_modules/.bin/gt", "generate"],
-  "apps/desktop": [process.execPath, "scripts/i18n-generate.mjs"],
+  "apps/desktop": ["node_modules/.bin/gt", "generate"],
 };
 
 // Mobile keeps upstream's names but its catalog also collects messages from the shared packages.

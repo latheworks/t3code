@@ -90,6 +90,7 @@ type TypographySettings = Pick<
   | "fontSizeCode"
   | "fontSizeTerminal"
   | "fontSizePanel"
+  | "fontSmoothing"
 >;
 
 export function getChangedTypographySettingLabels(
@@ -115,6 +116,9 @@ export function getChangedTypographySettingLabels(
       : []),
     ...(settings.fontSizePanel !== DEFAULT_UNIFIED_SETTINGS.fontSizePanel
       ? ["Panel font size"]
+      : []),
+    ...(settings.fontSmoothing !== DEFAULT_UNIFIED_SETTINGS.fontSmoothing
+      ? [resolve(msg("Font smoothing"))]
       : []),
   ];
 }

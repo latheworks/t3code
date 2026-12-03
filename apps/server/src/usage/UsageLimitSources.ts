@@ -24,7 +24,7 @@ import {
   type UsageLimitSourceSnapshot,
 } from "@lathe/contracts";
 import { resolveServerBackgroundActivitySettings } from "@lathe/shared/backgroundActivitySettings";
-import { antigravityWindowLimitsModel, hubRoutes } from "@lathe/shared/usageLimits";
+import { hubRoutes } from "@lathe/shared/usageLimits";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -392,7 +392,14 @@ export const make = Effect.gen(function* () {
       yield* Effect.logDebug("usage limit source read failed", { id, cause: accounts.failure });
       return { snapshot: { ...base, accounts: [], error: accounts.failure.detail } };
     }
-    return { snapshot: { ...base, accounts: accounts.success } };
+    const { unreadProviders } = accounts.success;
+    return {
+      snapshot: {
+        ...base,
+        accounts: accounts.success.accounts,
+        ...(unreadProviders.length > 0 ? { unreadProviders } : {}),
+      },
+    };
   });
 
   /** A read whose failure may clear on its own gets one more try after a short pause. */
@@ -462,7 +469,7 @@ export const make = Effect.gen(function* () {
     const reads = yield* Effect.forEach(
       entries,
       ([id, config]) => readSource(id as UsageLimitSourceId, config),
-      { concurrency: 4 },
+      { concurrency: "unbounded" },
     );
     const settle = {
       nowMs: DateTime.toEpochMillis(yield* DateTime.now),
@@ -883,10 +890,7 @@ export function hubPoolResetAt(
     // An unread account may be the one still blocked, so its refill is unknown.
     if (account.usageLimits.unavailable) return null;
     const spent = account.usageLimits.windows.filter(
-      (window) =>
-        window.usedPercent >= 100 &&
-        windowLimitsModel(window, model) &&
-        (account.driver !== "antigravity" || antigravityWindowLimitsModel(window, model)),
+      (window) => window.usedPercent >= 100 && windowLimitsModel(window, model),
     );
     if (spent.length === 0) return null;
     const resets = spent.map((window) => Date.parse(window.resetsAt ?? ""));

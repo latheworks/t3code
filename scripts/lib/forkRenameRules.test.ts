@@ -212,6 +212,99 @@ describe("FORK_RENAME_RULES", () => {
       "kept",
     ],
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', "agent-facing"],
+    ["apps/server/src/x.ts", "  t3_mcp_servers_read: McpToolAccess.reads(() =>", "agent-facing"],
+    [
+      "apps/server/src/speech/SpeechService.test.ts",
+      '        { term: "T3 Code", aliases: [] },',
+      "kept",
+    ],
+    [
+      "apps/server/src/speech/SpeechService.test.ts",
+      '      "Open T3 Code and VSCode. I use iOS, not VSCODE or VSCODE\'s.";',
+      "kept",
+    ],
+    [
+      "apps/web/src/markdown-clipboard.browser.test.ts",
+      '"See https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs."',
+      "upstream-reference",
+    ],
+    [
+      "packages/contracts/src/orchestrationV2.ts",
+      'export const WORKSPACE_MISSING_ERROR_CODE = "t3_workspace_missing";',
+      "wire-peer",
+    ],
+    ["scripts/scenarios/a.e2e.ts", "    t3.trackProject(projectId);", "identifier"],
+    [
+      "scripts/scenarios/a.e2e.ts",
+      "    await expect(row.getByText(/^t3\\//)).toBeVisible();",
+      "identifier",
+    ],
+    [
+      "apps/web/src/components/files/EpubNarration.tsx",
+      '    el.classList.remove("t3-epub-narration-active");',
+      "identifier",
+    ],
+    [
+      "apps/web/src/components/files/epubSource.ts",
+      '  ? ".t3-epub-narration-active{outline:2px solid}"',
+      "identifier",
+    ],
+    [
+      "apps/web/src/epubPreviewMain.tsx",
+      'const root = document.getElementById("t3-epub-preview");',
+      "identifier",
+    ],
+    [
+      "apps/server/src/peer/handoff/HandoffGit.ts",
+      "const p = path.join(gitDir, `t3-handoff-index-${id}`);",
+      "identifier",
+    ],
+    [
+      "apps/server/src/workspace/restoreMissingWorktree.ts",
+      'const PENDING_SUBMODULES_MARK = "t3-submodules-pending";',
+      "identifier",
+    ],
+    [
+      "apps/web/src/lib/diffRendering.ts",
+      "const name = `t3-syntax-${theme}-${hash}`;",
+      "identifier",
+    ],
+    [
+      "scripts/metrics/web/client-metrics.ts",
+      'const root = path.join(home, ".cache", "t3-client-metrics");',
+      "identifier",
+    ],
+    [
+      "packages/provider-opencode/src/server/v2/adapter.ts",
+      "  return `t3u-${Hex.encode(digest).slice(0, 8)}`;",
+      "identifier",
+    ],
+    [
+      "apps/server/src/x.test.ts",
+      '  { action: "t3u-*", resource: "*", effect: "deny" },',
+      "identifier",
+    ],
+    ["native/resource-monitor/src/main.rs", "fn t3_process_identities(", "identifier"],
+    [
+      "packages/shared/src/observability.ts",
+      'const ROUTINE_ATTRIBUTE = "t3.trace.routine";',
+      "identifier",
+    ],
+    [
+      "scripts/metrics/core/run.ts",
+      "const COMPETING = /^(node|node-MainThread|t3|claude|codex|vite|pnpm)/;",
+      "identifier",
+    ],
+    [
+      "apps/web/src/i18n/translations/sv.json",
+      '  "k": "Det här uppdaterar inte ett installerat t3-kommando."',
+      "display",
+    ],
+    [
+      "apps/web/src/components/settings/sidebarRowPreviewThreads.ts",
+      '  "t3/mobile-workflows",',
+      "display",
+    ],
     ["packages/shared/src/mcpApp.ts", 'export const MCP_APP_OUTPUT_KEY = "t3McpApp";', "kept"],
     // Tokens never include quotes, so these quoted literals must still match their rules.
     [

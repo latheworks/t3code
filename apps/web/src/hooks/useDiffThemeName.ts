@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 
 import { resolveDiffThemeName } from "../lib/diffRendering";
 import { getSyntaxThemePreview, subscribeSyntaxThemePreview } from "../lib/syntaxThemePreview";
+import { subscribeToThemeSyntax } from "../themePalette";
 import { useClientSettings } from "./useSettings";
 import { useRenderedAppearance } from "./useTheme";
 
@@ -10,7 +11,7 @@ const selectSyntaxTheme = (settings: ClientSettings) => settings.syntaxTheme;
 const getServerPreview = () => null;
 
 /**
- * Shiki theme name for code surfaces: a theme a picker is previewing, else the
+ * Highlights theme name for code surfaces: a theme a picker is previewing, else the
  * saved syntax theme, in the app's light or dark mode.
  */
 export function useDiffThemeName() {
@@ -21,5 +22,8 @@ export function useDiffThemeName() {
     getSyntaxThemePreview,
     getServerPreview,
   );
-  return resolveDiffThemeName(resolvedTheme, preview ?? syntaxTheme);
+  const selected = preview ?? syntaxTheme;
+  return useSyncExternalStore(subscribeToThemeSyntax, () =>
+    resolveDiffThemeName(resolvedTheme, selected),
+  );
 }

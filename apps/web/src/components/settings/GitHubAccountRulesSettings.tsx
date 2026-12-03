@@ -15,7 +15,7 @@ import {
   validateOwnerPattern,
   type GitHubAccountOption,
 } from "./gitHubAccountRules.logic";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { useUpdateScopedSettingsOn } from "./useScopedSettings";
@@ -95,6 +95,7 @@ export function GitHubAccountRulesSettings({
 }: {
   readonly discovery: SourceControlDiscoveryResult;
 }) {
+  const searchableSetting = useSearchableSetting();
   const { scope, environment, connectedEnvironments } = useSettingsScope();
   const supported = connectedEnvironments.filter(
     (candidate) => candidate.serverConfig?.environment.capabilities.gitHubAccountRouting === true,

@@ -1,10 +1,11 @@
 import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 /** Fork setting: copy text to the clipboard as soon as it is selected. */
 export function CopyOnSelectSettings() {
+  const searchableSetting = useSearchableSetting();
   const enabled = useScopedSettings((settings) => settings.copyOnSelectEnabled);
   const updateSettings = useUpdateScopedSettings();
   return (

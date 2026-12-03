@@ -1,3 +1,4 @@
+import { compactLatheMcpToolOutput } from "@lathe/shared/toolOutput";
 import { describe, expect, it } from "vite-plus/test";
 
 import { summarizeLatheToolCalls, type LatheToolSummaryCall } from "./latheToolSummary.ts";
@@ -138,6 +139,66 @@ describe("summarizeLatheToolCalls", () => {
       failedCount: 1,
     });
     expect(summarizeLatheToolCalls("ci-rerun", [rerun()]).label).toBe(
+      "Found no failed checks to re-run",
+    );
+  });
+
+  it("preserves pull request summary outcomes after MCP tool output compaction", () => {
+    const createExisting = completed(
+      { title: "t" },
+      compactLatheMcpToolOutput("lathe.pull_request_create", {
+        number: 1,
+        repository: "o/r",
+        url: "https://github.com/o/r/pull/1",
+        created: false,
+      }),
+    );
+    expect(summarizeLatheToolCalls("create-pr", [createExisting]).label).toBe(
+      "Found 1 open pull request",
+    );
+
+    const mergeQueued = completed(
+      { auto: false },
+      compactLatheMcpToolOutput("lathe.pull_request_merge", { number: 1, state: "open" }),
+    );
+    const mergeLanded = completed(
+      { auto: true },
+      compactLatheMcpToolOutput("lathe.pull_request_merge", { number: 2, state: "merged" }),
+    );
+    expect(summarizeLatheToolCalls("merge-pr", [mergeQueued]).label).toBe(
+      "Queued 1 pull request to merge",
+    );
+    expect(summarizeLatheToolCalls("merge-pr", [mergeLanded]).label).toBe("Merged 1 pull request");
+
+    const guidesMixed = completed(
+      {},
+      compactLatheMcpToolOutput("lathe.write_pull_request_guides", {
+        guides: [
+          { number: 1, outcome: "started", detail: null },
+          { number: 2, outcome: "failed", detail: "Guides disabled" },
+        ],
+      }),
+    );
+    expect(summarizeLatheToolCalls("write-pr-guides", [guidesMixed])).toEqual({
+      label: "Started 1 review guide, 1 failed",
+      failedCount: 1,
+    });
+
+    const rerunMixed = completed(
+      {},
+      compactLatheMcpToolOutput("lathe.ci_rerun", {
+        checks: [
+          { name: "test", rerun: true, detail: null },
+          { name: "external", rerun: false, detail: "Cannot rerun" },
+        ],
+      }),
+    );
+    const rerunEmpty = completed({}, compactLatheMcpToolOutput("lathe.ci_rerun", { checks: [] }));
+    expect(summarizeLatheToolCalls("ci-rerun", [rerunMixed])).toEqual({
+      label: "Re-ran 1 check, 1 refused",
+      failedCount: 1,
+    });
+    expect(summarizeLatheToolCalls("ci-rerun", [rerunEmpty]).label).toBe(
       "Found no failed checks to re-run",
     );
   });

@@ -60,7 +60,6 @@
       "entry": [
         "src/bin.ts!",
         "src/claude-history-worker.ts!",
-        "src/process-launcher.ts!",
         "scripts/cli.ts",
         "scripts/fetch-expo-schema.ts",
         "scripts/probe-claude-fork-local-rollback-replay.ts",
@@ -79,7 +78,6 @@
       "ignoreDependencies": [
         "@effect/platform-node-shared",
         "@lathe/web",
-        "@napi-rs/keyring",
         "ffi-rs",
         "transcribe-cpp",
       ],
@@ -114,6 +112,7 @@
       // loads the storage migration before the app, and evidence fixtures run
       // under node.
       "entry": [
+        "src/epubPreviewMain.tsx!",
         "scripts/warm-dep-cache.ts",
         "public/forkLegacyStorage.js",
         "test/fixtures/**/*.mjs",
@@ -123,9 +122,14 @@
       // reports an entire component module when nothing imports it.
       "ignoreIssues": { "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"] },
     },
+    "apps/docs": {
+      // The blume CLI loads its config by file name.
+      "entry": ["blume.config.ts!"],
+    },
     "apps/marketing": {
       // `astro check` runs from the typecheck task in vite.config.ts, which knip does not read.
-      "ignoreDependencies": ["@astrojs/check"],
+      // The build task in vite.config.ts depends on @lathe/docs#build and copies its output.
+      "ignoreDependencies": ["@astrojs/check", "@lathe/docs"],
     },
     "apps/mobile": {
       // Expo loads plugins and the fingerprint config by string; Metro embeds the browser entry in the native WebView.

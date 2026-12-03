@@ -12,7 +12,7 @@ export function DoneHighlightMutedIndicator() {
         render={
           <span
             role="img"
-            aria-label={gt("Not highlighted when done")}
+            aria-label={gt`Not highlighted when done`}
             className="inline-flex shrink-0 items-center text-muted-foreground/65"
           />
         }

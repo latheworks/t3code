@@ -136,6 +136,7 @@ const makeHarness = (input: {
       stderr: stderr.length === 0 ? Stream.empty : Stream.make(encoder.encode(stderr)),
       all: Stream.empty,
       exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(exitCode)),
+      exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(exitCode) }),
       isRunning: Effect.succeed(false),
       kill: () => Effect.void,
       stdin: Sink.drain,
@@ -158,6 +159,7 @@ const makeHarness = (input: {
         stderr: stderr.length === 0 ? Stream.empty : Stream.make(encoder.encode(stderr)),
         all: Stream.empty,
         exitCode: Deferred.await(exited),
+        exitStatus: Effect.map(Deferred.await(exited), (code) => ({ _tag: "Exited", code })),
         isRunning: Effect.map(Deferred.isDone(exited), (done) => !done),
         kill: () =>
           Effect.gen(function* () {
@@ -302,6 +304,7 @@ const makeHarness = (input: {
         NetService.NetService,
         NetService.NetService.of({
           canListenOnHost: () => Effect.succeed(true),
+          probeListenOnHost: () => Effect.succeed(true),
           isPortAvailableOnLoopback: () => Effect.succeed(true),
           // The tunnel's forward is up as soon as it is probed.
           hasListenerOnHost: () => Effect.succeed(true),

@@ -104,33 +104,25 @@ export function AddUsageLimitSourceDialog({
   };
 
   const kindTitle: Record<SourceKind, string> = {
-    cliproxy: gt("CLIProxyAPI hub"),
-    http: gt("HTTP quota source"),
-    modelproxy: gt("modelproxy gateway"),
+    cliproxy: gt`CLIProxyAPI hub`,
+    http: gt`HTTP quota source`,
+    modelproxy: gt`modelproxy gateway`,
   };
   const copy = {
     cliproxy: {
-      title: gt("Add a CLIProxyAPI hub"),
-      description: gt(
-        "Show the quota of every account the hub pools. The management key stays on {environment}.",
-        { environment: environmentLabel },
-      ),
-      action: gt("Add hub"),
+      title: gt`Add a CLIProxyAPI hub`,
+      description: gt`Show the quota of every Codex, Claude, and Grok account the hub pools. The management key stays on ${{ environment: environmentLabel }}.`,
+      action: gt`Add hub`,
     },
     http: {
-      title: gt("Add an HTTP quota source"),
-      description: gt("Read quotas from an endpoint on {environment}.", {
-        environment: environmentLabel,
-      }),
-      action: gt("Add source"),
+      title: gt`Add an HTTP quota source`,
+      description: gt`Read quotas from an endpoint on ${{ environment: environmentLabel }}.`,
+      action: gt`Add source`,
     },
     modelproxy: {
-      title: gt("Add a modelproxy gateway"),
-      description: gt(
-        "Show which account the gateway is serving and how much headroom the pool has. You sign in as yourself; the client secret and your session stay on {environment}.",
-        { environment: environmentLabel },
-      ),
-      action: gt("Add gateway"),
+      title: gt`Add a modelproxy gateway`,
+      description: gt`Show which account the gateway is serving and how much headroom the pool has. You sign in as yourself; the client secret and your session stay on ${{ environment: environmentLabel }}.`,
+      action: gt`Add gateway`,
     },
   }[kind];
 
@@ -160,7 +152,7 @@ export function AddUsageLimitSourceDialog({
               <Label>
                 <T>Kind</T>
               </Label>
-              <div className="flex gap-1" role="radiogroup" aria-label={gt("Source kind")}>
+              <div className="flex gap-1" role="radiogroup" aria-label={gt`Source kind`}>
                 {(["cliproxy", "http", "modelproxy"] as const).map((option) => (
                   <Button
                     key={option}
@@ -245,7 +237,7 @@ export function AddUsageLimitSourceDialog({
               ) : (
                 <SecretSourceInput
                   id="usage-source-key"
-                  aria-label={http ? gt("Bearer token (optional)") : gt("Management key")}
+                  aria-label={http ? gt`Bearer token (optional)` : gt`Management key`}
                   value={keyDraft}
                   sources={secretSources}
                   environmentId={environmentId}
@@ -261,7 +253,7 @@ export function AddUsageLimitSourceDialog({
               </Label>
               <Input
                 id="usage-source-label"
-                placeholder={gt("Defaults to the host name")}
+                placeholder={gt`Defaults to the host name`}
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
               />

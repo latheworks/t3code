@@ -93,7 +93,8 @@ function readCitationUrl(
 ): { parts: string[]; params: URLSearchParams; comment: string | null } | null {
   if (!href.startsWith(prefix) || href.length > maxLength) return null;
   const url = new URL(href);
-  const parts = url.pathname.slice(1).split("/");
+  // URL canonicalizes "." and ".." path segments, which are valid IDs.
+  const parts = href.slice(prefix.length).split("?", 1)[0]!.split("/");
   if (
     url.protocol !== CITATION_PROTOCOL ||
     url.hostname !== hostname ||

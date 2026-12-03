@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_THREAD_HIGHLIGHT_PALETTE,
@@ -45,6 +45,7 @@ import { EditionSettingsSection } from "./EditionSettings";
 import { SyntaxThemeRow } from "./SyntaxThemeSettings";
 import { isDefaultThreadHighlightPalette } from "./threadHighlightPaletteSettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
+import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
@@ -52,21 +53,21 @@ const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, s
   none: msg("None"),
 };
 
-const CHAT_WIDTH_LABELS: Record<ChatWidth, string> = {
+const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
   comfortable: msg("Comfortable"),
   wide: msg("Wide"),
-  full: msg("Full", { $context: "chat width" }),
+  full: msg({ context: "chat width" })`Full`,
 };
 
-const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string> = {
-  chat: msg("Match chat", { $context: "HTML preview width" }),
+const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string | Msg> = {
+  chat: msg({ context: "HTML preview width" })`Match chat`,
   wide: CHAT_WIDTH_LABELS.wide,
   full: CHAT_WIDTH_LABELS.full,
 };
 
-const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string> = {
-  label: msg("Word", { $context: "show effort as a word" }),
-  bars: msg("Bars", { $context: "show effort as bars" }),
+const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string | Msg> = {
+  label: msg({ context: "show effort as a word" })`Word`,
+  bars: msg({ context: "show effort as bars" })`Bars`,
 };
 
 export function AppearanceSettingsPanel() {
@@ -96,11 +97,11 @@ export function AppearanceSettingsPanel() {
     settings.environmentIdentificationMode === "artwork";
   const environmentIdentificationDescription = themeHidesEnvironmentArtwork
     ? pillAvailable
-      ? gt("Only built-in themes show artwork, so this theme shows the version pill.")
-      : gt("Only built-in themes show artwork.")
+      ? gt`Only built-in themes show artwork, so this theme shows the version pill.`
+      : gt`Only built-in themes show artwork.`
     : pillAvailable
-      ? gt("Show the edition artwork in the sidebar header, a version pill, or nothing.")
-      : gt("Show the edition artwork in the sidebar header, or nothing.");
+      ? gt`Show the edition artwork in the sidebar header, a version pill, or nothing.`
+      : gt`Show the edition artwork in the sidebar header, or nothing.`;
   const glassOpacityRatio =
     (settings.glassOpacity - MIN_GLASS_OPACITY) / (MAX_GLASS_OPACITY - MIN_GLASS_OPACITY);
   const glassOpacitySliderStyle = {
@@ -124,7 +125,7 @@ export function AppearanceSettingsPanel() {
 
   return (
     <SettingsPageContainer>
-      <SettingsSection id="appearance" title={gt("Colors & themes")} variant="plain" hideTitle>
+      <SettingsSection id="appearance" title={gt`Colors & themes`} variant="plain" hideTitle>
         <div id={searchableSetting("theme").id}>
           <ThemeLibrary
             appearanceMode={appearanceMode}
@@ -144,21 +145,19 @@ export function AppearanceSettingsPanel() {
 
       <EditionSettingsSection />
 
-      <SettingsSection id="appearance-custom-colors" title={gt("Custom colors")}>
+      <SettingsSection id="appearance-custom-colors" title={gt`Custom colors`}>
         <ColorSettingsRow
           {...searchableSetting("chat-text-color")}
-          title={gt("Chat text")}
-          description={gt(
-            "Message text in the conversation. Leave unset to use the theme's color.",
-          )}
+          title={gt`Chat text`}
+          description={gt`Message text in the conversation. Leave unset to use the theme's color.`}
           value={settings.chatTextColor}
           onValueChange={(chatTextColor) => updateSettings({ chatTextColor })}
           onReset={() => updateSettings({ chatTextColor: DEFAULT_UNIFIED_SETTINGS.chatTextColor })}
         />
         <ColorSettingsRow
           {...searchableSetting("markdown-preview-text-color")}
-          title={gt("Markdown preview text")}
-          description={gt("Text in rendered markdown files. Leave unset to use the theme's color.")}
+          title={gt`Markdown preview text`}
+          description={gt`Text in rendered markdown files. Leave unset to use the theme's color.`}
           value={settings.markdownPreviewTextColor}
           onValueChange={(markdownPreviewTextColor) => updateSettings({ markdownPreviewTextColor })}
           onReset={() =>
@@ -169,10 +168,8 @@ export function AppearanceSettingsPanel() {
         />
         <ColorSettingsRow
           {...searchableSetting("terminal-text-color")}
-          title={gt("Terminal text")}
-          description={gt(
-            "Default terminal text. Programs that print white or bright white get this color too.",
-          )}
+          title={gt`Terminal text`}
+          description={gt`Default terminal text. Programs that print white or bright white get this color too.`}
           value={settings.terminalTextColor}
           onValueChange={(terminalTextColor) => updateSettings({ terminalTextColor })}
           onReset={() =>
@@ -181,8 +178,8 @@ export function AppearanceSettingsPanel() {
         />
         <ColorSettingsRow
           {...searchableSetting("composer-caret-color")}
-          title={gt("Prompt cursor")}
-          description={gt("The text cursor in the box you write prompts in.")}
+          title={gt`Prompt cursor`}
+          description={gt`The text cursor in the box you write prompts in.`}
           value={settings.composerCaretColor}
           onValueChange={(composerCaretColor) => updateSettings({ composerCaretColor })}
           onReset={() =>
@@ -191,10 +188,8 @@ export function AppearanceSettingsPanel() {
         />
         <ColorSettingsRow
           {...searchableSetting("thread-card-color")}
-          title={gt("Thread cards")}
-          description={gt(
-            "Resting background of thread cards in the sidebar. Hover and active tints are layered on top.",
-          )}
+          title={gt`Thread cards`}
+          description={gt`Resting background of thread cards in the sidebar. Hover and active tints are layered on top.`}
           value={settings.threadCardColor}
           onValueChange={(threadCardColor) => updateSettings({ threadCardColor })}
           onReset={() =>
@@ -204,14 +199,14 @@ export function AppearanceSettingsPanel() {
         <ThreadHighlightPaletteRow />
       </SettingsSection>
 
-      <SettingsSection id="appearance-interface" title={gt("Interface")}>
+      <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
-          description={gt("Adjust the contrast of colors and borders across the interface.")}
+          description={gt`Adjust the contrast of colors and borders across the interface.`}
           resetAction={
             settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast ? (
               <SettingResetButton
-                ariaLabel={gt("Reset contrast to default")}
+                ariaLabel={gt`Reset contrast to default`}
                 onClick={() =>
                   updateSettings({
                     appearanceContrast: DEFAULT_UNIFIED_SETTINGS.appearanceContrast,
@@ -229,7 +224,7 @@ export function AppearanceSettingsPanel() {
                 {settings.appearanceContrast}%
               </output>
               <input
-                aria-label={gt("Contrast")}
+                aria-label={gt`Contrast`}
                 className="settings-slider min-w-0 flex-1"
                 id="appearance-contrast"
                 max={MAX_APPEARANCE_CONTRAST}
@@ -255,11 +250,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("setting-glass-opacity")}
-          description={gt("Higher values make menus, dialogs, and the composer more solid.")}
+          description={gt`Higher values make menus, dialogs, and the composer more solid.`}
           resetAction={
             settings.glassOpacity !== DEFAULT_UNIFIED_SETTINGS.glassOpacity ? (
               <SettingResetButton
-                ariaLabel={gt("Reset glass opacity to default")}
+                ariaLabel={gt`Reset glass opacity to default`}
                 onClick={() =>
                   updateSettings({ glassOpacity: DEFAULT_UNIFIED_SETTINGS.glassOpacity })
                 }
@@ -275,7 +270,7 @@ export function AppearanceSettingsPanel() {
                 {settings.glassOpacity}%
               </output>
               <input
-                aria-label={gt("Glass opacity")}
+                aria-label={gt`Glass opacity`}
                 className="settings-slider min-w-0 flex-1"
                 id="glass-opacity"
                 max={MAX_GLASS_OPACITY}
@@ -301,11 +296,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("chat-width")}
-          description={gt("Set how wide messages and the composer can grow on large screens.")}
+          description={gt`Set how wide messages and the composer can grow on large screens.`}
           resetAction={
             settings.chatWidth !== DEFAULT_UNIFIED_SETTINGS.chatWidth ? (
               <SettingResetButton
-                ariaLabel={gt("Reset chat width to default")}
+                ariaLabel={gt`Reset chat width to default`}
                 onClick={() => updateSettings({ chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth })}
               />
             ) : null
@@ -319,11 +314,11 @@ export function AppearanceSettingsPanel() {
                     updateSettings({ chatWidth: value });
                 }}
               >
-                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt("Chat width")}>
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Chat width`}>
                   <SelectValue>{m(CHAT_WIDTH_LABELS[settings.chatWidth])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="comfortable">{gt("Comfortable (default)")}</SelectItem>
+                  <SelectItem value="comfortable">{gt`Comfortable (default)`}</SelectItem>
                   <SelectItem value="wide">{m(CHAT_WIDTH_LABELS.wide)}</SelectItem>
                   <SelectItem value="full">{m(CHAT_WIDTH_LABELS.full)}</SelectItem>
                 </SelectPopup>
@@ -333,13 +328,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("html-preview-width")}
-          description={gt(
-            "Let HTML previews in a chat grow wider than its messages, which stay centered.",
-          )}
+          description={gt`Let HTML previews in a chat grow wider than its messages, which stay centered.`}
           resetAction={
             settings.htmlPreviewWidth !== DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth ? (
               <SettingResetButton
-                ariaLabel={gt("Reset HTML preview width to default")}
+                ariaLabel={gt`Reset HTML preview width to default`}
                 onClick={() =>
                   updateSettings({ htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth })
                 }
@@ -358,14 +351,14 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full min-w-0"
-                  aria-label={gt("HTML preview width")}
+                  aria-label={gt`HTML preview width`}
                 >
                   <SelectValue>
                     {m(HTML_PREVIEW_WIDTH_LABELS[settings.htmlPreviewWidth])}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="chat">{gt("Match chat (default)")}</SelectItem>
+                  <SelectItem value="chat">{gt`Match chat (default)`}</SelectItem>
                   <SelectItem value="wide">{m(HTML_PREVIEW_WIDTH_LABELS.wide)}</SelectItem>
                   <SelectItem value="full">{m(HTML_PREVIEW_WIDTH_LABELS.full)}</SelectItem>
                 </SelectPopup>
@@ -374,15 +367,14 @@ export function AppearanceSettingsPanel() {
           }
         />
         <ThreadDetailsItemsRow />
+        <SidebarRowLayoutRow />
         <SettingsRow
           {...searchableSetting("effort-display")}
-          description={gt(
-            "Show reasoning effort in the composer as its name, such as High, or as bars.",
-          )}
+          description={gt`Show reasoning effort in the composer as its name, such as High, or as bars.`}
           resetAction={
             settings.effortDisplay !== DEFAULT_UNIFIED_SETTINGS.effortDisplay ? (
               <SettingResetButton
-                ariaLabel={gt("Reset effort display to default")}
+                ariaLabel={gt`Reset effort display to default`}
                 onClick={() =>
                   updateSettings({ effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay })
                 }
@@ -398,15 +390,11 @@ export function AppearanceSettingsPanel() {
                     updateSettings({ effortDisplay: value });
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("Effort display")}
-                >
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Effort display`}>
                   <SelectValue>{m(EFFORT_DISPLAY_LABELS[settings.effortDisplay])}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="label">{gt("Word (default)")}</SelectItem>
+                  <SelectItem value="label">{gt`Word (default)`}</SelectItem>
                   <SelectItem value="bars">{m(EFFORT_DISPLAY_LABELS.bars)}</SelectItem>
                 </SelectPopup>
               </Select>
@@ -415,13 +403,11 @@ export function AppearanceSettingsPanel() {
         />
         <SettingsRow
           {...searchableSetting("math-rendering")}
-          description={gt(
-            "Typeset LaTeX math, such as $x^2$ or \\[x^2\\], in messages and Markdown previews. The composer keeps TeX source editable.",
-          )}
+          description={gt`Typeset LaTeX math, such as $x^2$ or \\[x^2\\], in messages and Markdown previews. The composer keeps TeX source editable.`}
           resetAction={
             settings.mathRenderingEnabled !== DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled ? (
               <SettingResetButton
-                ariaLabel={gt("Reset math rendering to default")}
+                ariaLabel={gt`Reset math rendering to default`}
                 onClick={() =>
                   updateSettings({
                     mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
@@ -436,7 +422,7 @@ export function AppearanceSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ mathRenderingEnabled: Boolean(checked) })
               }
-              aria-label={gt("Render math")}
+              aria-label={gt`Render math`}
             />
           }
         />
@@ -452,7 +438,7 @@ export function AppearanceSettingsPanel() {
         >
           <SettingsRow
             {...searchableSetting("panel-animations")}
-            description={gt("Set how fast panels open and close.")}
+            description={gt`Set how fast panels open and close.`}
             control={
               <div className="grid w-full grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 sm:w-auto sm:grid-cols-[7rem_13rem] sm:gap-4">
                 <PanelAnimationsPreview durationMs={settings.panelAnimationDurationMs} />
@@ -464,7 +450,7 @@ export function AppearanceSettingsPanel() {
                     {settings.panelAnimationDurationMs} ms
                   </output>
                   <input
-                    aria-label={gt("Panel animation duration")}
+                    aria-label={gt`Panel animation duration`}
                     className="settings-slider min-w-0 flex-1"
                     id="panel-animation-duration"
                     max={MAX_PANEL_ANIMATION_DURATION_MS}
@@ -491,7 +477,7 @@ export function AppearanceSettingsPanel() {
               settings.panelAnimationDurationMs !==
               DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset panel animations to default")}
+                  ariaLabel={gt`Reset panel animations to default`}
                   onClick={() =>
                     updateSettings({
                       panelAnimationDurationMs: DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs,
@@ -507,7 +493,7 @@ export function AppearanceSettingsPanel() {
             resetAction={
               settings.environmentIdentificationMode !== DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset environment identification to default")}
+                  ariaLabel={gt`Reset environment identification to default`}
                   onClick={() =>
                     updateSettings({
                       environmentIdentificationMode: DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
@@ -528,7 +514,7 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full sm:w-40"
-                  aria-label={gt("Environment identification")}
+                  aria-label={gt`Environment identification`}
                 >
                   <SelectValue>
                     {m(ENVIRONMENT_IDENTIFICATION_LABELS[settings.environmentIdentificationMode])}
@@ -548,14 +534,12 @@ export function AppearanceSettingsPanel() {
           />
           <SettingsRow
             {...searchableSetting("composer-context")}
-            description={gt(
-              "Keep branch and worktree controls below the composer after a thread starts.",
-            )}
+            description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
             resetAction={
               settings.persistComposerContextStrip !==
               DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip ? (
                 <SettingResetButton
-                  ariaLabel={gt("Reset composer context to default")}
+                  ariaLabel={gt`Reset composer context to default`}
                   onClick={() =>
                     updateSettings({
                       persistComposerContextStrip:
@@ -571,7 +555,7 @@ export function AppearanceSettingsPanel() {
                 onCheckedChange={(checked) =>
                   updateSettings({ persistComposerContextStrip: Boolean(checked) })
                 }
-                aria-label={gt("Keep composer context visible in active threads")}
+                aria-label={gt`Keep composer context visible in active threads`}
               />
             }
           />
@@ -603,14 +587,12 @@ function ThreadHighlightPaletteRow() {
   return (
     <SettingsRow
       {...searchableSetting("thread-highlight-palette")}
-      title={gt("Highlight palette")}
-      description={gt(
-        "Colors offered when you right-click a thread and choose Highlight. Each slot has a menu label and a color.",
-      )}
+      title={gt`Highlight palette`}
+      description={gt`Colors offered when you right-click a thread and choose Highlight. Each slot has a menu label and a color.`}
       resetAction={
         isDefaultThreadHighlightPalette(palette) ? null : (
           <SettingResetButton
-            ariaLabel={gt("Reset highlight palette to default")}
+            ariaLabel={gt`Reset highlight palette to default`}
             onClick={() =>
               updateSettings({ threadHighlightPalette: DEFAULT_THREAD_HIGHLIGHT_PALETTE })
             }
@@ -628,21 +610,21 @@ function ThreadHighlightPaletteRow() {
               className="flex min-w-0 items-center gap-2 rounded-lg border border-border/60 px-2 py-1.5"
             >
               <ThemeColorPicker
-                label={entry.label || gt("Color {number}", { number: index + 1 })}
+                label={entry.label || gt`Color ${{ number: index + 1 }}`}
                 onChange={(color) => updateEntry(index, { color })}
                 value={resolved ?? "#808080"}
               />
               <Input
-                aria-label={gt("Highlight {number} label", { number: index + 1 })}
+                aria-label={gt`Highlight ${{ number: index + 1 }} label`}
                 className="min-w-0 flex-1"
                 nativeInput
                 onChange={(event) => updateEntry(index, { label: event.currentTarget.value })}
-                placeholder={gt("Color {number}", { number: index + 1 })}
+                placeholder={gt`Color ${{ number: index + 1 }}`}
                 value={entry.label}
               />
               <Input
                 aria-invalid={resolved === null}
-                aria-label={gt("Highlight {number} hex value", { number: index + 1 })}
+                aria-label={gt`Highlight ${{ number: index + 1 }} hex value`}
                 className="w-24 shrink-0 [&_[data-slot=input]]:text-right"
                 font="mono"
                 nativeInput
@@ -688,7 +670,7 @@ function ColorSettingsRow({
       resetAction={
         isUnset ? null : (
           <SettingResetButton
-            ariaLabel={gt("Reset {setting} to default", { setting: title.toLowerCase() })}
+            ariaLabel={gt`Reset ${{ setting: title.toLowerCase() }} to default`}
             onClick={onReset}
           />
         )
@@ -698,12 +680,12 @@ function ColorSettingsRow({
           <ThemeColorPicker label={title} onChange={onValueChange} value={resolved ?? "#808080"} />
           <Input
             aria-invalid={!isUnset && resolved === null}
-            aria-label={gt("{setting} hex value", { setting: title })}
+            aria-label={gt`${{ setting: title }} hex value`}
             className="w-28 shrink-0 [&_[data-slot=input]]:text-right"
             font="mono"
             nativeInput
             onChange={(event) => onValueChange(event.currentTarget.value)}
-            placeholder={gt("Theme")}
+            placeholder={gt`Theme`}
             spellCheck={false}
             value={value}
           />

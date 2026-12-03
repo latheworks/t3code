@@ -2,7 +2,7 @@ import { type CommandDisplayMode, DEFAULT_UNIFIED_SETTINGS } from "@lathe/contra
 
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 const MODE_LABELS: Record<CommandDisplayMode, string> = {
@@ -13,6 +13,7 @@ const MODES = Object.keys(MODE_LABELS) as CommandDisplayMode[];
 
 /** Fork setting: whether commands show their terminal output open in the chat. */
 export function CommandDisplaySettings() {
+  const searchableSetting = useSearchableSetting();
   const mode = useScopedSettings((settings) => settings.commandDisplayMode);
   const updateSettings = useUpdateScopedSettings();
 

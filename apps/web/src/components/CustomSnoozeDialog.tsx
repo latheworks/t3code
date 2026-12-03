@@ -134,8 +134,8 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
             if (!snoozedUntil) {
               setError(
                 mode === "date"
-                  ? gt("Choose a valid date and time in the future.")
-                  : gt("Enter a positive duration."),
+                  ? gt`Choose a valid date and time in the future.`
+                  : gt`Enter a positive duration.`,
               );
               return;
             }
@@ -146,19 +146,17 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
           }}
         >
           <DialogHeader>
-            <DialogTitle>{editing ? gt("Edit snooze") : gt("Custom snooze")}</DialogTitle>
+            <DialogTitle>{editing ? gt`Edit snooze` : gt`Custom snooze`}</DialogTitle>
             <DialogDescription>
               {options.reminder
-                ? gt(
-                    "Choose when this thread returns. An optional reminder appears in the chat when it wakes.",
-                  )
-                : gt("Choose when snoozed threads return to your inbox.")}
+                ? gt`Choose when this thread returns. An optional reminder appears in the chat when it wakes.`
+                : gt`Choose when snoozed threads return to your inbox.`}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
             <div className="flex flex-col gap-4">
               <ToggleGroup
-                aria-label={gt("Schedule type")}
+                aria-label={gt`Schedule type`}
                 className="w-full *:flex-1"
                 value={[mode]}
                 onValueChange={(next) => {
@@ -198,7 +196,7 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
                           })}
                           <CalendarIcon className="size-4 text-muted-foreground" />
                         </PopoverTrigger>
-                        <PopoverPopup align="start" aria-label={gt("Choose snooze date")}>
+                        <PopoverPopup align="start" aria-label={gt`Choose snooze date`}>
                           <Calendar
                             mode="single"
                             required
@@ -247,16 +245,16 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
                         <T>Snooze for</T>
                       </Label>
                       <NumberFieldGroup>
-                        <NumberFieldDecrement aria-label={gt("Decrease duration")} />
+                        <NumberFieldDecrement aria-label={gt`Decrease duration`} />
                         <NumberFieldInput required />
-                        <NumberFieldIncrement aria-label={gt("Increase duration")} />
+                        <NumberFieldIncrement aria-label={gt`Increase duration`} />
                       </NumberFieldGroup>
                     </NumberField>
                     <Label className="flex min-w-0 flex-col items-stretch" htmlFor={`${id}-unit`}>
                       <T context="unit of time">Unit</T>
                       <Select
                         value={unit}
-                        items={{ minutes: gt("Minutes"), hours: gt("Hours"), days: gt("Days") }}
+                        items={{ minutes: gt`Minutes`, hours: gt`Hours`, days: gt`Days` }}
                         onValueChange={(value) => {
                           if (value === "minutes" || value === "hours" || value === "days")
                             setUnit(value);
@@ -290,7 +288,7 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
                     id={`${id}-reminder`}
                     value={reminder}
                     maxLength={SNOOZE_REMINDER_MAX_CHARS}
-                    placeholder={gt("Optional. Shown in the chat when the thread wakes.")}
+                    placeholder={gt`Optional. Shown in the chat when the thread wakes.`}
                     onChange={(event) => setReminder(event.target.value)}
                   />
                 </Label>
@@ -321,9 +319,7 @@ function CustomSnoozeDialog({ options }: { options: CustomSnoozeOptions }) {
             <Button type="button" variant="outline" onClick={() => finish(null)}>
               <T>Cancel</T>
             </Button>
-            <Button type="submit">
-              {editing ? gt("Save") : gt("Snooze", { $context: "verb" })}
-            </Button>
+            <Button type="submit">{editing ? gt`Save` : gt({ context: "verb" })`Snooze`}</Button>
           </DialogFooter>
         </form>
       </DialogPopup>

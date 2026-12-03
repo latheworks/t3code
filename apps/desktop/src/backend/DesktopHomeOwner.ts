@@ -108,30 +108,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg(
-                "The Lathe background service is using this Lathe home (PID {pid}, port {port}, version {version}). Stop it with `lathe service uninstall`, passing `--base-dir` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`lathe service uninstall\`, passing \`--base-dir\` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
             )
           : m(
-              msg(
-                "The Lathe background service is using this Lathe home (PID {pid}, port {port}). Stop it with `lathe service uninstall`, passing `--base-dir` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`lathe service uninstall\`, passing \`--base-dir\` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg(
-              "Another Lathe server (for example `lathe serve`, or one started over SSH) is using this Lathe home (PID {pid}, port {port}, version {version}). If a Lathe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another Lathe server (for example \`lathe serve\`, or one started over SSH) is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Lathe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
           )
         : m(
-            msg(
-              "Another Lathe server (for example `lathe serve`, or one started over SSH) is using this Lathe home (PID {pid}, port {port}). If a Lathe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another Lathe server (for example \`lathe serve\`, or one started over SSH) is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Lathe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
           );
     },
   });

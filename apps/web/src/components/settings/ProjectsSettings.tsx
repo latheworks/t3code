@@ -1,15 +1,16 @@
 import { EnvironmentId } from "@lathe/contracts";
+import { Link } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { LayersIcon } from "lucide-react";
 
-import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { useEnvironments } from "../../state/environments";
 import { Button } from "../ui/button";
+import { ProjectActionsSettings } from "./ProjectActionsSettings";
 import { ProjectSettingsPanel } from "./ProjectSettingsPanel";
 import { ProjectSyncSettings } from "./ProjectSyncSettings";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
-import { SettingsPageContainer } from "./settingsLayout";
+import { SettingsPageContainer, SettingsRow } from "./settingsLayout";
 import { ALL_ENVIRONMENTS_VALUE, selectEnvironmentAxis } from "./settingsScopeAxis";
 
 /**
@@ -27,7 +28,7 @@ function ProjectSyncSection() {
     return <ProjectSyncSettings key={syncEnvironmentId} environmentId={syncEnvironmentId} />;
   return (
     <section
-      aria-label={gt("Sync from another T3 install")}
+      aria-label={gt`Sync from another T3 install`}
       className="space-y-3 rounded-lg border border-border/60 p-4"
     >
       <div>
@@ -53,8 +54,8 @@ function ProjectSyncSection() {
         >
           <option value="" disabled>
             {environments.length === 0
-              ? gt("Connect a machine to set up sync")
-              : gt("Choose a machine")}
+              ? gt`Connect a machine to set up sync`
+              : gt`Choose a machine`}
           </option>
           {environments.map((environment) => (
             <option key={environment.environmentId} value={environment.environmentId}>
@@ -69,7 +70,7 @@ function ProjectSyncSection() {
 
 export function ProjectsSettings() {
   const gt = useGT();
-  const { search: value, scope, selectScope } = useSettingsScope();
+  const { search: value, scope, selectScope, environment } = useSettingsScope();
   const unavailable =
     scope.kind === "unavailable" ? (
       <SettingsPageContainer>
@@ -96,6 +97,23 @@ export function ProjectsSettings() {
       (scope.reason === "project-missing" || scope.reason === "checkout-missing"));
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {environment ? (
+        <div className="shrink-0 border-b border-border/60 px-6 py-3">
+          <SettingsRow
+            title={gt`Import projects and their threads`}
+            description={environment.label}
+            control={
+              <Button
+                size="sm"
+                variant="outline"
+                render={<Link to="/welcome" hash={`projects:${environment.environmentId}`} />}
+              >
+                <T context="verb, opens a page">Open</T>
+              </Button>
+            }
+          />
+        </div>
+      ) : null}
       {value.project && projectScope ? (
         <ProjectSettingsPanel
           projectKey={value.project}
@@ -106,20 +124,13 @@ export function ProjectsSettings() {
       ) : unavailable ? (
         unavailable
       ) : (
-        <>
-          {/* The notice sizes to its content here: its own flex-1 scroll area
-              is inert inside a block wrapper, so sync owns the page scroll. */}
-          <div className="shrink-0">
-            <SettingsScopeNotice target="project">
-              {gt("Choose a project to manage its name, icon, checkouts and actions.")}
-            </SettingsScopeNotice>
-          </div>
-          <div className="scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-            <WorkspacePageContainer className="pt-0">
-              <ProjectSyncSection />
-            </WorkspacePageContainer>
-          </div>
-        </>
+        <SettingsPageContainer className="gap-6">
+          <ProjectActionsSettings />
+          <SettingsScopeNotice inline target="project">
+            {gt`Choose a project to manage its name, icon, checkouts and actions.`}
+          </SettingsScopeNotice>
+          <ProjectSyncSection />
+        </SettingsPageContainer>
       )}
     </div>
   );

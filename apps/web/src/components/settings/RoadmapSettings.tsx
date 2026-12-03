@@ -41,7 +41,7 @@ import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import {
   useScopedSettings,
   useScopedSettingsMixed,
@@ -55,6 +55,7 @@ const THIS_ENVIRONMENT = "this";
  * calendar, which live on the home whichever environment Settings has selected.
  */
 export function RoadmapSettingsPanel() {
+  const searchableSetting = useSearchableSetting();
   const { scope, connectedEnvironments, targets } = useSettingsScope();
   const { environments } = useEnvironments();
   const settings = useScopedSettings();
@@ -196,6 +197,7 @@ function RoadmapAreaSection({
   readonly searchAnchor: boolean;
   readonly onChange: (patch: Partial<RoadmapAreaSettings>) => void;
 }) {
+  const searchableSetting = useSearchableSetting();
   const label = ROADMAP_AREA_LABELS[area];
   return (
     <SettingsSection title={`${label} area`}>

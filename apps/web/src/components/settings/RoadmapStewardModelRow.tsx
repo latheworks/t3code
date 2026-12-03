@@ -15,7 +15,7 @@ import { TraitsPicker } from "../chat/TraitsPicker";
 import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
 import { SETTINGS_PICKER_TRIGGER_CLASSNAME, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useScopedModelDisabledReason } from "./useScopedModelAvailability";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -29,6 +29,7 @@ const sameSelection = (left: ModelSelection | null, right: ModelSelection | null
  * off uses the text generation model.
  */
 export function RoadmapStewardModelRow() {
+  const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const { environment, connectedEnvironments, targets } = useSettingsScope();

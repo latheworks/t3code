@@ -1,7 +1,7 @@
 import type { UsageProviderKind } from "@lathe/contracts";
 import type { TranscriptUsageFormat } from "@lathe/provider-core/server/usage";
 import { piUsageFormat } from "@lathe/provider-pi/server/usage";
-import { grokUsageFormat } from "@lathe/provider-grok/server/usage";
+import { grokUsageFormat } from "./grokTranscriptUsage.ts";
 import { museUsageFormat } from "@lathe/provider-muse/server/usage";
 
 import { claudeUsageFormat } from "../provider/Drivers/claudeUsage.ts";

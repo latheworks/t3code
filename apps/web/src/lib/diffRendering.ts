@@ -1,23 +1,92 @@
 import { parsePatchFiles } from "@pierre/diffs/utils/parsePatchFiles";
-import { parseDiffFromFile } from "@pierre/diffs";
+import {
+  getResolvedOrResolveTheme,
+  hasResolvedThemes,
+  parseDiffFromFile,
+  registerCustomTheme,
+  resolveTheme,
+} from "@pierre/diffs";
 import type { FileDiffMetadata } from "@pierre/diffs/types";
 import type { SyntaxTheme } from "@lathe/contracts";
+import type { ThemeSyntax } from "@lathe/shared/themePalettes";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
+import { getAppliedThemeSyntax, notifyThemeSyntaxListeners } from "../themePalette";
 import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
-import { resolveSyntaxThemeName, type SyntaxThemeName } from "./syntaxThemes";
+import { resolveSyntaxThemeName } from "./syntaxThemes";
 
-export type DiffThemeName = SyntaxThemeName | typeof READABLE_LIGHT_THEME_NAME;
+export type DiffThemeName = string;
 
-/** Shiki theme for every code surface: the user's syntax theme in the app's light or dark mode. */
-export function resolveDiffThemeName(
+function resolveChosenSyntaxThemeName(
   appearance: "light" | "dark",
   syntaxTheme: SyntaxTheme,
 ): DiffThemeName {
   // Pierre light uses a darker variant so syntax stays readable on every code surface.
   if (appearance === "light" && syntaxTheme === "pierre") return READABLE_LIGHT_THEME_NAME;
   return resolveSyntaxThemeName(appearance, syntaxTheme);
+}
+
+const syntaxThemeNames = new WeakMap<ThemeSyntax, string>();
+const registeredSyntaxThemes = new Set<string>();
+const loadingSyntaxThemes = new Set<string>();
+
+// Highlights caches a palette by name, and a re-imported theme keeps its id, so the name follows
+// the colors.
+function importedSyntaxThemeName(appearance: "light" | "dark", syntax: ThemeSyntax): string {
+  const known = syntaxThemeNames.get(syntax);
+  if (known) return known;
+  const name = `lathe-syntax-${appearance}-${fnv1a32(JSON.stringify(syntax)).toString(36)}`;
+  syntaxThemeNames.set(syntax, name);
+  return name;
+}
+
+/**
+ * Highlights theme for every code surface: the user's syntax theme in the app's light or dark
+ * mode. With the default Pierre, an imported theme's syntax colors take over once their palette
+ * resolves; until then code keeps Pierre.
+ */
+export function resolveDiffThemeName(
+  appearance: "light" | "dark",
+  syntaxTheme: SyntaxTheme,
+): DiffThemeName {
+  const baseName = resolveChosenSyntaxThemeName(appearance, syntaxTheme);
+  if (syntaxTheme !== "pierre") return baseName;
+  const syntax = getAppliedThemeSyntax(appearance);
+  if (!syntax) return baseName;
+  const name = importedSyntaxThemeName(appearance, syntax);
+  if (hasResolvedThemes([name], "highlights")) return name;
+  if (!registeredSyntaxThemes.has(name)) {
+    registeredSyntaxThemes.add(name);
+    registerCustomTheme(
+      name,
+      async () => {
+        const base = await getResolvedOrResolveTheme(baseName, "highlights");
+        if (!base.zed) throw new Error(`${baseName} has no Highlights palette`);
+        const foreground = syntax.foreground?.color;
+        return {
+          ...base.zed,
+          name,
+          style: {
+            ...base.zed.style,
+            ...(foreground ? { "editor.foreground": foreground } : {}),
+            syntax,
+          },
+        };
+      },
+      "zed",
+    );
+  }
+  if (!loadingSyntaxThemes.has(name)) {
+    loadingSyntaxThemes.add(name);
+    // A failed load is forgotten, so the next read tries again, as Pierre's own loaders do.
+    resolveTheme(name, "highlights")
+      .then(notifyThemeSyntaxListeners, (cause: unknown) =>
+        console.error(`Could not load the ${name} code theme.`, cause),
+      )
+      .finally(() => loadingSyntaxThemes.delete(name));
+  }
+  return baseName;
 }
 
 const FNV_OFFSET_BASIS_32 = 0x811c9dc5;
@@ -81,17 +150,19 @@ interface RenderablePatchOptions {
   compactPartialHunkOffsets?: boolean;
 }
 
+const WHITESPACE_EXCEPT_BOM = /[^\S\uFEFF]/g;
+
 function hideWhitespaceChanges(file: FileDiffMetadata): FileDiffMetadata {
   let splitDelta = 0;
   let unifiedDelta = 0;
   const hunks = file.hunks.map((hunk) => {
     const oldContents = file.deletionLines
       .slice(hunk.deletionLineIndex, hunk.deletionLineIndex + hunk.deletionCount)
-      .map((line) => `${line.replace(/\s/g, "")}\n`)
+      .map((line) => `${line.replace(WHITESPACE_EXCEPT_BOM, "")}\n`)
       .join("");
     const newContents = file.additionLines
       .slice(hunk.additionLineIndex, hunk.additionLineIndex + hunk.additionCount)
-      .map((line) => `${line.replace(/\s/g, "")}\n`)
+      .map((line) => `${line.replace(WHITESPACE_EXCEPT_BOM, "")}\n`)
       .join("");
     const filtered = parseDiffFromFile(
       { name: file.name, contents: oldContents },

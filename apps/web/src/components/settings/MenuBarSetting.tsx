@@ -7,7 +7,7 @@ import { isMacPlatform } from "~/lib/utils";
 import { useEnvironmentQuery } from "~/state/query";
 import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 
 class MenuBarEnabledLoadError extends Schema.TaggedError<MenuBarEnabledLoadError>()(
   "MenuBarEnabledLoadError",
@@ -22,6 +22,7 @@ const menuBarEnabledAtom = Atom.make(
 ).pipe(Atom.withLabel("desktop:menu-bar-enabled"));
 
 export function MenuBarSetting() {
+  const searchableSetting = useSearchableSetting();
   const bridge =
     typeof navigator !== "undefined" && isMacPlatform(navigator.platform)
       ? window.desktopBridge

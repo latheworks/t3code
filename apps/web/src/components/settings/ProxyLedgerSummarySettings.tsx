@@ -2,7 +2,7 @@ import { type ProxyLedgerSummaryStyle, DEFAULT_UNIFIED_SETTINGS } from "@lathe/c
 
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 const STYLE_LABELS: Record<ProxyLedgerSummaryStyle, string> = {
@@ -13,6 +13,7 @@ const STYLES = Object.keys(STYLE_LABELS) as ProxyLedgerSummaryStyle[];
 
 /** Fork setting: how the Iris ledger summarises each account's windows on its row. */
 export function ProxyLedgerSummarySettings() {
+  const searchableSetting = useSearchableSetting();
   const style = useScopedSettings((settings) => settings.proxyLedgerSummaryStyle);
   const updateSettings = useUpdateScopedSettings();
 
