@@ -60,9 +60,18 @@ describe("FORK_IDENTITY", () => {
     );
     expect(FORK_IDENTITY.bootService.launchdLabel).toBe(`${FORK_IDENTITY.appId}.service`);
     expect(FORK_IDENTITY.releasesUrl).toBe(`${FORK_IDENTITY.repositoryUrl}/releases`);
+    expect(FORK_IDENTITY.repositoryUrl).toBe(
+      `https://github.com/${FORK_IDENTITY.releaseRepository}`,
+    );
     expect(FORK_IDENTITY.desktop.production.desktopEntryName).toBe(
       `${FORK_IDENTITY.desktop.production.wmClass}.desktop`,
     );
+  });
+
+  // npm rejects a provenance-signed publish whose package.json repository URL
+  // differs from the repo GitHub's OIDC token names, so this must track renames.
+  it("names the repository GitHub serves the fork from", () => {
+    expect(FORK_IDENTITY.releaseRepository).toBe("siliconarcana/t3code");
   });
 
   it("is branded Lathe, with the T3 Code Fork names kept only as migration sources", () => {
