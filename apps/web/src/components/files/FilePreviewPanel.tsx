@@ -676,6 +676,7 @@ interface FileRevealState {
 }
 
 const codeScrollPositions = createPositionMemory<number>();
+const renderedMarkdownScrollPositions = createPositionMemory<number>();
 
 function useFileLineReveal(
   relativePath: string | null,
@@ -1264,6 +1265,7 @@ function RenderedMarkdownSurface({
   const [draft, setDraft] = useState<DocumentCommentDraft | null>(null);
   const [wide, setWide] = useState(false);
   const commentActions = useDocumentCommentActions(threadRef, relativePath);
+  const positionKey = useContext(PreviewPositionKey);
   // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- observes the document container's width to switch the comment rail between margin and markers
   useEffect(() => {
     if (!container) return;
@@ -1312,11 +1314,36 @@ function RenderedMarkdownSurface({
       };
 
   return (
-    <ScrollArea
-      ref={setViewport}
-      className="min-h-0 flex-1"
+    <div
+      ref={(element) => {
+        setViewport(element);
+        if (element) element.scrollTop = renderedMarkdownScrollPositions.get(positionKey) ?? 0;
+      }}
+      // Clicking the text focuses the preview, so Select All stays inside it.
+      tabIndex={-1}
+      className="scrollbar-gutter-both min-h-0 flex-1 overflow-auto overscroll-contain outline-none"
       data-document-citation-viewport=""
       onKeyDown={selectRenderedContentOnSelectAll}
+      onScroll={(event) =>
+        renderedMarkdownScrollPositions.set(positionKey, event.currentTarget.scrollTop)
+      }
+      onCopy={(event) => {
+        // Copying the whole rendered file copies its source, line endings included.
+        const selection = window.getSelection();
+        if (!source || !selection?.rangeCount) return;
+        const range = selection.getRangeAt(0);
+        const sourceRange = document.createRange();
+        sourceRange.selectNode(source);
+        if (
+          range.compareBoundaryPoints(Range.START_TO_START, sourceRange) > 0 ||
+          range.compareBoundaryPoints(Range.END_TO_END, sourceRange) < 0
+        ) {
+          return;
+        }
+        event.preventDefault();
+        event.clipboardData.clearData();
+        event.clipboardData.setData("text/plain", contents);
+      }}
     >
       {onCiteText ? (
         <SelectionCitationToolbar
@@ -1353,7 +1380,7 @@ function RenderedMarkdownSurface({
           />
         ) : null}
       </div>
-    </ScrollArea>
+    </div>
   );
 }
 

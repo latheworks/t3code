@@ -1460,11 +1460,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "upstream-links-and-router",
     class: "upstream-reference",
     reason:
-      "Links to upstream's site and legal pages, T3 Chat, upstream's web channel router, a vendored dependency's upstream branch, and upstream's own release workflow.",
+      "Links to upstream's site and legal pages, T3 Chat, upstream's web channel router, a vendored dependency's upstream branch, upstream's own release workflow, and the clipboard tests' URL normalization cases, whose host spellings must match their links.",
     test: (o) =>
       /^https:\/\/t3\.(?:codes|chat)(?:\/[a-z-]+(?:\.sh|\.ps1)?)?\/?(?:$|\\)|t3code_web_channel|__t3code\/channel|tree\/t3code\//.test(
         o.token,
-      ) || o.path === ".github/workflows/release.yml",
+      ) ||
+      o.path === ".github/workflows/release.yml" ||
+      (/^apps\/web\/src\/markdown-clipboard\./.test(o.path) &&
+        /^https?:\/\/t3\.codes\b/i.test(o.token)),
   },
   {
     id: "id-workspace-package-t3",

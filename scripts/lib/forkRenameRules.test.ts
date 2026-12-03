@@ -214,6 +214,11 @@ describe("FORK_RENAME_RULES", () => {
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', "agent-facing"],
     ["apps/server/src/x.ts", "  t3_mcp_servers_read: McpToolAccess.reads(() =>", "agent-facing"],
     [
+      "apps/web/src/markdown-clipboard.browser.test.ts",
+      '"See https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs."',
+      "upstream-reference",
+    ],
+    [
       "packages/contracts/src/orchestrationV2.ts",
       'export const WORKSPACE_MISSING_ERROR_CODE = "t3_workspace_missing";',
       "wire-peer",
