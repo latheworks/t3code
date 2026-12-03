@@ -214,6 +214,16 @@ describe("FORK_RENAME_RULES", () => {
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', "agent-facing"],
     ["apps/server/src/x.ts", "  t3_mcp_servers_read: McpToolAccess.reads(() =>", "agent-facing"],
     [
+      "apps/server/src/speech/SpeechService.test.ts",
+      '        { term: "T3 Code", aliases: [] },',
+      "kept",
+    ],
+    [
+      "apps/server/src/speech/SpeechService.test.ts",
+      '      "Open T3 Code and VSCode. I use iOS, not VSCODE or VSCODE\'s.";',
+      "kept",
+    ],
+    [
       "apps/web/src/markdown-clipboard.browser.test.ts",
       '"See https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs."',
       "upstream-reference",

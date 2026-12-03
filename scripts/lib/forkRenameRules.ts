@@ -1267,6 +1267,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
 
   // display: text a person reads
   {
+    id: "kept-speech-vocabulary-fixture",
+    class: "kept",
+    reason:
+      'The speech test\'s letter-and-digit vocabulary term (T3 Code matched from the spoken "T 3 code"); Lathe has no digits to split.',
+    path: /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
+    test: (o) => o.token.slice(o.offset) === "T3" && /T3 Code\b/.test(o.line),
+  },
+  {
     id: "display-product-name",
     class: "display",
     reason: 'The product name "T3 Code" in UI strings, docs and comments.',
