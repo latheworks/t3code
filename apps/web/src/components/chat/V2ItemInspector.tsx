@@ -25,6 +25,7 @@ import { memo, type ReactNode, Suspense, use } from "react";
 import { canOpenLinksInApp, resolveLinkTarget } from "../../browser/browserLinkTarget";
 import { useOpenLink } from "../../browser/useOpenLink";
 import { useDiffThemeName } from "../../hooks/useDiffThemeName";
+import { isElectron } from "../../env";
 import { useClientSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
@@ -246,7 +247,9 @@ function WebSearchResultLink(props: {
             event,
             preference: linkTargetPreference,
             canOpenInApp: canOpenLinksInApp(props.threadRef),
-          }) !== "app"
+          }) !== "app" &&
+          // Chromium downloads Alt-clicked links, so desktop sends them to the system browser itself.
+          !(isElectron && event.altKey)
         ) {
           return;
         }

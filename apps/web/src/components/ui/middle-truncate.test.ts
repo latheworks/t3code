@@ -29,11 +29,16 @@ describe("splitForMiddleTruncate", () => {
     expect(splitForMiddleTruncate("lathe/clone-repo-to-other-machine", 6)?.tail).toBe("achine");
   });
 
-  it("keeps combining marks with their base letter", () => {
+  it("keeps combining marks and Indic conjuncts together", () => {
     expect(splitForMiddleTruncate("lathe/abcdefghijklmnopqrstuvwxye\u0301abcdefghi")?.tail).toBe(
       "e\u0301abcdefghi",
     );
     expect(splitForMiddleTruncate("lathe/परीक्षणशाखानयापेजबदलावक")?.tail).toBe("यापेजबदलावक");
+    expect(splitForMiddleTruncate("परीक्षण क्षेत्र")).toEqual({
+      head: "परी",
+      tail: "क्षण क्षेत्र",
+    });
+    expect(splitForMiddleTruncate("स्त्\u200Dत्र tail", 8)).toBeNull();
   });
 
   it("keeps a flag together when the cut falls between its indicators", () => {
