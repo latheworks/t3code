@@ -8,7 +8,9 @@ import { HttpServer } from "effect/http";
 import * as NetAddress from "effect/net/NetAddress";
 import * as TestClock from "effect/testing/TestClock";
 
+import * as PayloadSigner from "../auth/PayloadSigner.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import * as ReadoutFeed from "../fork/readout/ReadoutFeed.ts";
 import * as McpSessionRegistry from "./McpSessionRegistry.ts";
 
 const environmentId = EnvironmentId.make("environment-1");
@@ -23,6 +25,11 @@ const fakeEnvironment = ServerEnvironment.ServerEnvironment.of({
   getDescriptor: Effect.die("unused"),
 });
 
+const readoutFeed = PayloadSigner.fromSecret(new Uint8Array(32).fill(3)).pipe(
+  Effect.map(ReadoutFeed.fromSigner),
+  Effect.provide(NodeCrypto.layer),
+);
+
 // Without `now`, the registry reads the Effect Clock (TestClock in these tests).
 const makeRegistry = (now: (() => number) | undefined, httpServer = fakeHttpServer) =>
   McpSessionRegistry.__testing
@@ -31,6 +38,7 @@ const makeRegistry = (now: (() => number) | undefined, httpServer = fakeHttpServ
       livenessWindowMs: 100,
     })
     .pipe(
+      Effect.provideServiceEffect(ReadoutFeed.ReadoutFeed, readoutFeed),
       Effect.provideService(HttpServer.HttpServer, httpServer),
       Effect.provideService(ServerEnvironment.ServerEnvironment, fakeEnvironment),
       Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -274,4 +282,18 @@ it.effect.each(["provider-session", "thread", "all"] as const)(
       yield* registry.touch(threadId);
       expect(yield* registry.resolve(token)).toBeUndefined();
     }),
+);
+
+it.effect("gives the agent's processes a feed for readouts on its thread only", () =>
+  Effect.gen(function* () {
+    const registry = yield* makeRegistry(() => 1_000);
+    const threadId = ThreadId.make("thread-feed");
+    const { config } = yield* registry.issue({
+      threadId,
+      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+    });
+    expect(config.readoutFeed?.url).toBe("http://127.0.0.1:43123/api/readouts");
+    const feed = yield* readoutFeed;
+    expect(yield* feed.verify(config.readoutFeed?.token ?? "")).toBe(threadId);
+  }),
 );

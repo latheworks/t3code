@@ -22641,5 +22641,36 @@
   "4c9722b5edec19fa": "Completions muted",
   "f9a19c64479d4bfe": "Open in New Window",
   "97a355f1fc6450e5": "Read-only conversation synced from T3 Code",
-  "b41402878ebd6fc6": "Snooze with reminder…"
+  "b41402878ebd6fc6": "Snooze with reminder…",
+  "c23f44fe8607a8e9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " readout"],
+        "other": ["Updated ", ["count"], " readouts"]
+      }
+    ]
+  ],
+  "cdc812286e598dcf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " readout"],
+        "other": ["Tried to update ", ["count"], " readouts"]
+      }
+    ]
+  ],
+  "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
+  "78c45740060bef13": [["rate"], "/s"],
+  "b87d666323a53d73": ["updated ", ["duration"], " ago"],
+  "bebce1b489dc90e1": [["duration"], " left"],
+  "9100b3e78f1c03c8": "Failed",
+  "6f51afc5569aab2b": "Stopped",
+  "a66243a00aa8f3b2": "Done",
+  "41ba6e15479afc17": "Readouts",
+  "6f753f62eed88a9d": "Show readouts",
+  "9534bd6c98f7dbe9": "Readouts",
+  "93505312117ad645": "Hide readouts"
 }

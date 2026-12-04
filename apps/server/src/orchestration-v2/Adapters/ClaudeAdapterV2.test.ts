@@ -95,6 +95,7 @@ import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSes
 import { PreviewControlsToolkit } from "../../mcp/toolkits/previewControls/tools.ts";
 import { HtmlToolkit } from "../../mcp/toolkits/html/tools.ts";
 import { MessageToolkit } from "../../mcp/toolkits/message/tools.ts";
+import { ReadoutToolkit } from "../../mcp/toolkits/readout/tools.ts";
 import { EnvironmentToolkit } from "../../mcp/toolkits/environment/tools.ts";
 import { ThemeToolkit } from "../../mcp/toolkits/theme/tools.ts";
 import { ProjectToolkit } from "../../mcp/toolkits/project/tools.ts";
@@ -509,6 +510,28 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
     assert.equal(nonblocking({}, true), "0");
     assert.isUndefined(nonblocking({}, false));
     assert.equal(nonblocking({ MCP_CONNECTION_NONBLOCKING: "1" }, true), "1");
+  });
+
+  it("gives the commands Claude runs the thread's readout feed", () => {
+    const appThread = {
+      lineage: {
+        parentThreadId: null,
+        relationshipToParent: null,
+        rootThreadId: ThreadId.make("t"),
+      },
+    };
+    const environment = ClaudeAdapterV2.claudeQueryEnvironment(
+      { PATH: "/bin" },
+      appThread,
+      undefined,
+      false,
+      { url: "http://127.0.0.1:1/api/readouts", token: "feed-token" },
+    );
+    assert.deepEqual(environment, {
+      PATH: "/bin",
+      LATHE_READOUT_URL: "http://127.0.0.1:1/api/readouts",
+      LATHE_READOUT_TOKEN: "feed-token",
+    });
   });
 
   it("pins Claude's auto tool search on through flag settings", () => {
@@ -926,6 +949,8 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
       ...Object.values(PreviewControlsToolkit.tools),
       ...Object.values(HtmlToolkit.tools),
       ...Object.values(MessageToolkit.tools),
+      // Fork: readouts.
+      ...Object.values(ReadoutToolkit.tools),
     ]
       .filter((tool) => Context.get(tool.annotations, Tool.Readonly))
       .map((tool) => `mcp__lathe__${tool.name}`)

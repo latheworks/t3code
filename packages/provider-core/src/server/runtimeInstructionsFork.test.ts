@@ -31,6 +31,18 @@ describe("buildRuntimeInstructions fork blocks", () => {
     expect(afterUpstream).toContain("<thread_history>");
   });
 
+  it("tells the agent to show live progress for long work with a readout", () => {
+    const instructions = buildRuntimeInstructions({ harness: "Codex" });
+    expect(instructions).toContain("<readouts>");
+    expect(instructions).toContain("`readout`");
+    expect(instructions).toContain("`lathe readout run -- <command>`");
+    expect(instructions).toContain("Skip both for quick work.");
+    // Lathe's blocks stay together after upstream's text: comments, readouts, then history.
+    const history = buildRuntimeInstructions({ harness: "Codex", threadHistory: "read" });
+    expect(history.indexOf("</document_comments>")).toBeLessThan(history.indexOf("<readouts>"));
+    expect(history.indexOf("</readouts>")).toBeLessThan(history.indexOf("<thread_history>"));
+  });
+
   it("omits the thread history block without the capability", () => {
     const instructions = buildRuntimeInstructions({ harness: "Codex" });
     expect(instructions).not.toContain("<thread_history>");

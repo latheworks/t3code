@@ -140,6 +140,7 @@ import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as DocumentComments from "./fork/DocumentComments.ts";
 import * as RoadmapGitHubSync from "./fork/roadmap/RoadmapGitHubSync.ts";
 import * as RoadmapService from "./fork/roadmap/RoadmapService.ts";
+import * as ReadoutHub from "./fork/readout/ReadoutHub.ts";
 import * as ReviewService from "./review/ReviewService.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
@@ -1078,6 +1079,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(DocumentComments.DocumentComments)({}),
   Layer.mock(RoadmapGitHubSync.RoadmapGitHubSync)({}),
   Layer.mock(RoadmapService.RoadmapService)({}),
+  Layer.mock(ReadoutHub.ReadoutHub)({}),
   FeatureFlags.layerTest(),
 );
 

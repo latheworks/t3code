@@ -235,6 +235,7 @@ import {
   ThreadForkServiceV2,
 } from "./ThreadForkService.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
+import * as ForkReadouts from "./fork/ForkReadouts.ts";
 import * as ForkThreadMutations from "./fork/ForkThreadMutations.ts";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
@@ -763,6 +764,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.created.record":
       return command.parentThreadId;
     case "secret_request.record":
+    case "readout.record":
     case "link_request.record":
     case "feedback_request.record":
     case "handoff_request.record":
@@ -11943,6 +11945,52 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     },
   );
 
+  /** Fork: writes a settled readout (fork/ForkReadouts.ts). */
+  const dispatchReadoutRecord = Effect.fn("orchestrationV2.dispatch.readoutRecord")(function* (
+    command: Extract<OrchestrationV2InternalCommand, { readonly type: "readout.record" }>,
+    events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
+  ) {
+    const projection = yield* projectionStore
+      .getRunCardRecords(command.threadId, command.runId, command.nodeId, "readout")
+      .pipe(
+        Effect.mapError(
+          (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
+        ),
+      );
+    const run = projection.runs.find((candidate) => candidate.id === command.runId);
+    const existing = projection.turnItems.find((item) => item.id === command.turnItemId);
+    if (
+      run === undefined ||
+      (existing !== undefined && (existing.type !== "readout" || existing.runId !== run.id))
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: `Readout ${command.turnItemId} has no run ${command.runId} to settle in.`,
+      });
+    }
+    const turnItem = ForkReadouts.readoutTurnItem({
+      command,
+      existing: existing?.type === "readout" ? existing : undefined,
+      providerThreadId: run.providerThreadId,
+      providerTurnId: providerTurnForRun(projection, run)?.id ?? null,
+      ordinal: existing?.ordinal ?? (yield* nextTurnItemOrdinal(projection)),
+      now: yield* DateTime.now,
+    });
+    yield* emit(
+      events,
+      command,
+    )({
+      type: "turn-item.updated",
+      threadId: command.threadId,
+      runId: command.runId,
+      nodeId: turnItem.nodeId ?? command.nodeId,
+      providerInstanceId: run.providerInstanceId,
+      occurredAt: turnItem.updatedAt,
+      payload: turnItem,
+    });
+  });
+
   /** Records or updates the card for a feedback report the user asked the agent to send. */
   const dispatchFeedbackRequestRecord = Effect.fn("orchestrationV2.dispatch.feedbackRequestRecord")(
     function* (
@@ -17424,6 +17472,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         break;
       case "secret_request.record":
         yield* dispatchSecretRequestRecord(command, events);
+        break;
+      case "readout.record":
+        yield* dispatchReadoutRecord(command, events);
         break;
       case "feedback_request.record":
         yield* dispatchFeedbackRequestRecord(command, events);

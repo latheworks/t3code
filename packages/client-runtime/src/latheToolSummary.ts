@@ -1129,6 +1129,29 @@ export function summarizeLatheToolCalls(
           );
       break;
     }
+    case "readout": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Updated ${{ count }} readout`,
+                other: part`Updated ${{ count }} readouts`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to update ${{ count }} readout`,
+                other: part`Tried to update ${{ count }} readouts`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "send-to-user": {
       const count = selected.length;
       label = done

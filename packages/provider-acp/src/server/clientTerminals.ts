@@ -251,7 +251,9 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
             Object.entries(options.environment ?? (yield* HostProcess.Environment)).filter(
               ([name]) =>
                 !name.toUpperCase().startsWith("LATHE_ACP_MCP_") &&
-                name.toUpperCase() !== "LATHE_THREAD_ID",
+                name.toUpperCase() !== "LATHE_THREAD_ID" &&
+                // Fork: readouts.
+                !name.toUpperCase().startsWith("LATHE_READOUT_"),
             ),
           );
           const sessionEnvironment = options.environmentForSession?.(request.sessionId);

@@ -71,6 +71,7 @@ import {
 import { getProviderOptionCurrentValue, withLegacyUltracodeEffort } from "@lathe/shared/model";
 import { backgroundWorkHoldsCompletion } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import { runRanAfter } from "@lathe/shared/orchestrationV2ThreadError";
+import { readoutSummary } from "@lathe/shared/readout";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { formatThreadLink } from "@lathe/shared/threadLinks";
 import { threadPullRequestUpdatedAtMs } from "@lathe/shared/threadPullRequests";
@@ -1303,6 +1304,8 @@ function turnItemText(item: OrchestrationV2TurnItem): string | null {
       return `Created thread ${item.targetThreadId} with ${item.targetProviderInstanceId} (${item.targetModel}).`;
     case "secret_request":
       return `Asked the user for ${item.label}: ${item.secretStatus}.`;
+    case "readout":
+      return readoutSummary(item.readout);
     case "feedback_request":
       return `Asked the user to approve a ${item.preview.kind} report about ${item.preview.subject} for the Lathe team: ${item.feedbackStatus}.`;
     case "handoff_request":

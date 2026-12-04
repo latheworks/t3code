@@ -168,6 +168,20 @@ describe("runCliEntry", () => {
     expect(runCli).toHaveBeenCalledOnce();
   });
 
+  it("runs readout without loading the full CLI, and exits with its code", async () => {
+    const fullCli = fullCliMustNotLoad();
+    const runReadoutCli = vi.fn(async () => 3);
+
+    await runCliEntry(["readout", "run", "--", "make"], {
+      loaders: { ...cliEntryLoaders, fullCli, readout: async () => ({ runReadoutCli }) },
+      stdoutIsTty: false,
+    });
+
+    expect(fullCli).not.toHaveBeenCalled();
+    expect(runReadoutCli).toHaveBeenCalledWith(["run", "--", "make"]);
+    expect(process.exitCode).toBe(3);
+  });
+
   it("hands every other command to the full CLI", async () => {
     const runCli = vi.fn();
     const fullCli = vi.fn(async () => ({ runCli }));

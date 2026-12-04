@@ -10,6 +10,7 @@ import { HttpServer } from "effect/http";
 import * as NetAddress from "effect/net/NetAddress";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import * as ReadoutFeed from "../fork/readout/ReadoutFeed.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpProviderSession from "@lathe/provider-core/server/mcpSession";
 import { routineSpan } from "@lathe/shared/observability";
@@ -96,6 +97,7 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const environmentId = yield* environment.getEnvironmentId;
   const httpServer = yield* HttpServer.HttpServer;
+  const readoutFeed = yield* ReadoutFeed.ReadoutFeed;
   const state = yield* SynchronizedRef.make<RegistryState>({ records: new Map() });
   const { now } = options;
   const currentAliveMark: Effect.Effect<AliveMark> = now
@@ -163,6 +165,11 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
           authorizationHeader: `Bearer ${rawToken}`,
           browserToolsAvailable: scope.capabilities.has("preview"),
           capabilities: scope.capabilities,
+          // Fork: readouts.
+          readoutFeed: {
+            url: new URL(ReadoutFeed.READOUT_FEED_PATH, endpoint).href,
+            token: yield* readoutFeed.token(scope.thread.threadId),
+          },
         },
       };
     },

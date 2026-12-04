@@ -287,6 +287,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.threadDocumentCommentsMutate]: "orchestration",
   [WS_METHODS.subscribeThreadDocumentComments]: "orchestration",
   [WS_METHODS.roadmapSubscribe]: "orchestration",
+  [WS_METHODS.readoutsSubscribe]: "orchestrationV2",
   [WS_METHODS.roadmapDispatch]: "orchestration",
   [WS_METHODS.roadmapLinkStatus]: "orchestration",
   [WS_METHODS.roadmapLinkConfigure]: "auth",

@@ -1,0 +1,60 @@
+# Readouts
+
+A readout is a small live instrument an agent keeps current during a turn: a status, a progress bar,
+counts, a histogram or a trend line. The contract is [`readout.ts`](../../packages/contracts/src/readout.ts).
+
+## Two planes
+
+Running values and settled readouts travel separately, and that split is the design.
+
+- **Live values never touch the event log.** An agent may update a readout several times a second.
+  Each orchestration event costs a transaction, a projection upsert and a shell refetch. It also
+  counts against reconnect replay (see [16_performance-regressions.md](16_performance-regressions.md)).
+  So [`ReadoutHub`](../../apps/server/src/fork/readout/ReadoutHub.ts) keeps running readouts in
+  memory, like `CommandOutputHub` does for command output. It serves them through `readouts.subscribe`:
+  a snapshot, then latest-value patches at most every 250 ms. A restart loses running readouts. That
+  is acceptable, because their run is lost too.
+- **A readout is written once, when it settles.** That happens when the agent sets `done` or
+  `failed`, or when its run ends, which writes the readout as `stopped`. The hub then dispatches the
+  internal `readout.record` command, and the Orchestrator writes a `readout` turn item. The item id
+  comes from thread, run and readout id. A readout that runs again in the same run therefore keeps
+  its place in the timeline.
+
+Clients hold live readouts in their own atom (`threadReadouts`), outside the thread projection.
+Ticks must not re-render the timeline. Only the dock reads that atom.
+
+## Process feed
+
+A process an agent starts can post readouts without the agent calling a tool, which matters most
+while a long command blocks the agent: `lathe readout run -- <command>` keeps one current from the
+command's output. Where an agent's processes get `LATHE_THREAD_ID`, they also get
+`LATHE_READOUT_URL` and `LATHE_READOUT_TOKEN`
+([`readoutFeed.ts`](../../packages/provider-core/src/server/readoutFeed.ts) in provider-core).
+
+- **The token is not the thread's MCP credential.** That credential reaches every Lathe tool, so
+  adapters keep it out of command environments. The feed token is an HMAC over the thread id with
+  its own server secret ([`ReadoutFeed.ts`](../../apps/server/src/fork/readout/ReadoutFeed.ts)).
+  It posts readouts to one thread and does nothing else. Being stateless, it survives server
+  restarts, and an agent process that outlives a session keeps working. See SECURITY.md.
+- **The route refuses any request with an `Origin` header.** Only browsers send one, and the feed
+  is for processes.
+- **`lathe readout` is a CLI fast path in plain Node**
+  ([`readoutCli.ts`](../../apps/server/src/fork/readout/readoutCli.ts)). The full CLI takes
+  seconds to load, and scripts run `set` once per update. `run` sends the whole readout at most
+  every 250 ms, never fails or delays the command it wraps, and exits with that command's code.
+- Test runners are recognised from their output, not from the command line, so `npm test` and
+  `make check` work too. The first runner whose output a line matches owns the rest of the run.
+
+## Rules that span components
+
+- The hub reads orchestration once per run, through the `ReadoutRuns` port, and never once per
+  update. A process feed can then post at full rate without loading the database.
+- Rate and time left are derived on the client from successive `updatedAt` values
+  ([`readout.ts`](../../packages/shared/src/readout.ts) in shared). Agents send counts, never estimates.
+- Every series has a bound, so a whole readout stays small enough to resend on every change. Raise a
+  limit only together with the frame budget.
+- The dock's height changes only when readouts appear or leave, or when the user toggles it. The
+  composer's height sets the timeline inset, so a dock that grew on a tick would reflow the
+  conversation.
+- Motion follows data. The heartbeat pulses once per update and nothing loops. See
+  [10_web-ui.md](10_web-ui.md).

@@ -20,6 +20,7 @@ import { ServerEnvironment } from "../environment/ServerEnvironment.ts";
 import { DocumentComments } from "../fork/DocumentComments.ts";
 import { RoadmapGitHubSync } from "../fork/roadmap/RoadmapGitHubSync.ts";
 import { RoadmapService } from "../fork/roadmap/RoadmapService.ts";
+import { ReadoutHub } from "../fork/readout/ReadoutHub.ts";
 import { GitManager } from "../git/GitManager.ts";
 import { GitWorkflowService } from "../git/GitWorkflowService.ts";
 import { HostResources } from "../resourceTelemetry/HostResources.ts";
@@ -117,6 +118,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(DocumentComments)({}),
   Layer.mock(RoadmapGitHubSync)({}),
   Layer.mock(RoadmapService)({}),
+  Layer.mock(ReadoutHub)({}),
 ).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 
 const utf8Bytes = (text: string) => Buffer.byteLength(text, "utf8");

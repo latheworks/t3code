@@ -14,6 +14,7 @@ import {
   type ToolActivitySurface,
   type ToolActivityIcon,
   type ToolActivitySource,
+  type Readout,
   type ThreadId,
   type TurnItemId,
 } from "@lathe/contracts";
@@ -136,6 +137,13 @@ export type TimelineEntry = (
       readonly createdAt: string;
       readonly runId: RunId | null;
       readonly text: string;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "readout";
+      readonly createdAt: string;
+      readonly runId: RunId | null;
+      readonly readout: Readout;
     }
   | {
       readonly id: string;
@@ -727,6 +735,19 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
         createdAt,
         historyOrdinal: item.ordinal,
         proposedPlan,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    if (item.type === "readout") {
+      entries.push({
+        id: item.id,
+        kind: "readout",
+        createdAt,
+        historyOrdinal: item.ordinal,
+        runId: item.runId,
+        readout: item.readout,
         ...attemptMetadata,
       });
       continue;

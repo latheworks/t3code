@@ -23,6 +23,7 @@ import {
   RoadmapStreamItem,
   RoadmapSubscribeInput,
 } from "./roadmap.ts";
+import { ReadoutError, ReadoutFrame, ReadoutSubscribeInput } from "./readout.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -816,6 +817,8 @@ export const WS_METHODS = {
   roadmapLinkConfigure: "roadmap.link.configure",
   roadmapLinkMint: "roadmap.link.mint",
   roadmapImportIssue: "roadmap.importIssue",
+  // Fork: readouts (readout.ts).
+  readoutsSubscribe: "readouts.subscribe",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2703,6 +2706,13 @@ const WsRoadmapSubscribeRpc = Rpc.make(WS_METHODS.roadmapSubscribe, {
   stream: true,
 });
 
+const WsReadoutsSubscribeRpc = Rpc.make(WS_METHODS.readoutsSubscribe, {
+  payload: ReadoutSubscribeInput,
+  success: ReadoutFrame,
+  error: Schema.Union([ReadoutError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
 const WsRoadmapDispatchRpc = Rpc.make(WS_METHODS.roadmapDispatch, {
   payload: RoadmapDispatchInput,
   success: RoadmapDispatchResult,
@@ -3032,6 +3042,7 @@ export const WsForkRpcGroup = RpcGroup.make(
   WsRoadmapLinkConfigureRpc,
   WsRoadmapLinkMintRpc,
   WsRoadmapImportIssueRpc,
+  WsReadoutsSubscribeRpc,
 ).middleware(RpcScopeAuthorization);
 
 export const WsRpcGroup = WsCoreRpcGroup.merge(WsForkRpcGroup);

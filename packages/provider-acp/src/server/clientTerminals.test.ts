@@ -109,22 +109,23 @@ describe("AcpClientTerminals", () => {
             : {
                 LATHE_ACP_MCP_AUTHORIZATION: sessionId === "session-a" ? "token-a" : "token-b",
                 LATHE_THREAD_ID: sessionId,
+                LATHE_READOUT_TOKEN: `feed-${sessionId}`,
               },
       });
       yield* Effect.addFinalizer(() => terminals.disposeAll);
       inheritedEnvironment.LATHE_TEST_INHERITED = "refreshed";
 
       for (const [sessionId, expected] of [
-        ["session-a", "token-a||session-a|refreshed|LATHE_TEST_OVERRIDE=request"],
-        ["session-b", "token-b||session-b|refreshed|LATHE_TEST_OVERRIDE=request"],
-        ["unknown", "|||refreshed|LATHE_TEST_OVERRIDE=inherited"],
+        ["session-a", "token-a||session-a|feed-session-a|refreshed|LATHE_TEST_OVERRIDE=request"],
+        ["session-b", "token-b||session-b|feed-session-b|refreshed|LATHE_TEST_OVERRIDE=request"],
+        ["unknown", "||||refreshed|LATHE_TEST_OVERRIDE=inherited"],
       ] as const) {
         const created = yield* terminals.create({
           sessionId,
           command: process.execPath,
           args: [
             "-e",
-            "const env = process.env; process.stdout.write([env.LATHE_ACP_MCP_AUTHORIZATION ?? '', env.lathe_Acp_Mcp_Endpoint ?? '', env.LATHE_THREAD_ID ?? '', env.LATHE_TEST_INHERITED, ...Object.keys(env).filter((name) => name.toUpperCase() === 'LATHE_TEST_OVERRIDE').map((name) => name + '=' + env[name])].join('|'))",
+            "const env = process.env; process.stdout.write([env.LATHE_ACP_MCP_AUTHORIZATION ?? '', env.lathe_Acp_Mcp_Endpoint ?? '', env.LATHE_THREAD_ID ?? '', env.LATHE_READOUT_TOKEN ?? '', env.LATHE_TEST_INHERITED, ...Object.keys(env).filter((name) => name.toUpperCase() === 'LATHE_TEST_OVERRIDE').map((name) => name + '=' + env[name])].join('|'))",
           ],
           ...(sessionId === "unknown"
             ? {}
@@ -146,6 +147,7 @@ describe("AcpClientTerminals", () => {
         LATHE_ACP_MCP_AUTHORIZATION: "launching-thread-token",
         lathe_Acp_Mcp_Endpoint: "launching-thread-endpoint",
         LATHE_THREAD_ID: "launching-thread",
+        LATHE_READOUT_TOKEN: "launching-thread-feed",
         LATHE_TEST_INHERITED: "kept",
         LATHE_TEST_OVERRIDE: "inherited",
       }),

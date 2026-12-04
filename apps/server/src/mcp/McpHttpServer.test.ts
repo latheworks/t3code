@@ -70,6 +70,7 @@ import * as McpToolAccessTestkit from "./McpToolAccess.testkit.ts";
 import * as McpClientInput from "./McpClientInput.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
+import * as ReadoutFeed from "../fork/readout/ReadoutFeed.ts";
 import * as McpSessionRegistry from "./McpSessionRegistry.ts";
 import * as OrchestratorMcpService from "./OrchestratorMcpService.ts";
 import * as PreviewAutomationBroker from "./PreviewAutomationBroker.ts";
@@ -1861,7 +1862,10 @@ it.effect("admits provider and OAuth client credentials and points only clients 
 it.effect("accepts case-insensitive MCP bearer schemes and diagnoses rejected credentials", () => {
   const messages: Array<unknown> = [];
   const logger = Logger.make(({ message }) => messages.push(message));
-  const layerAuth = Layer.mergeAll(EnvironmentAuth.layer, McpSessionRegistry.layer).pipe(
+  const layerAuth = Layer.mergeAll(
+    EnvironmentAuth.layer,
+    McpSessionRegistry.layer.pipe(Layer.provide(ReadoutFeed.layer)),
+  ).pipe(
     Layer.provideMerge(
       Layer.mock(ServerEnvironment.ServerEnvironment)({
         getEnvironmentId: Effect.succeed(environmentId),

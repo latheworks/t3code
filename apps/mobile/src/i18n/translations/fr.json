@@ -13102,5 +13102,25 @@
   "4709c0728aa8eb71": "Depends on…",
   "85cde2bd4dc1f376": "Start a thread to unblock this",
   "f7a7a3557b979dbf": "Expose commands",
-  "e9dd377e90967d33": "Show every command's output in threads. Off still opens failed commands."
+  "e9dd377e90967d33": "Show every command's output in threads. Off still opens failed commands.",
+  "c23f44fe8607a8e9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " readout"],
+        "other": ["Updated ", ["count"], " readouts"]
+      }
+    ]
+  ],
+  "cdc812286e598dcf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " readout"],
+        "other": ["Tried to update ", ["count"], " readouts"]
+      }
+    ]
+  ]
 }

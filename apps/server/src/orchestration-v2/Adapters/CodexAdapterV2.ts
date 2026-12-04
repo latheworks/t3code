@@ -151,6 +151,7 @@ import * as ProviderEventLoggers from "@lathe/provider-core/server/ProviderEvent
 import { resolveCodexLaunchArgs } from "../../provider/codexLaunchArgs.ts";
 import { mergeProviderInstanceEnvironment } from "@lathe/provider-core/server/instanceEnvironment";
 import * as McpProviderSession from "@lathe/provider-core/server/mcpSession";
+import { readoutFeedEnvironment } from "@lathe/provider-core/server/readoutFeed";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import {
   MCP_APP_EXTENSION_ID,
@@ -1807,6 +1808,12 @@ function codexThreadRuntimeParams(input: {
         ? {}
         : {
             [`shell_environment_policy.set.${PortScanner.AGENT_THREAD_ENV}`]: input.threadId,
+            // Fork: readouts.
+            ...Object.fromEntries(
+              Object.entries(readoutFeedEnvironment(mcpSession?.readoutFeed)).map(
+                ([name, value]) => [`shell_environment_policy.set.${name}`, value],
+              ),
+            ),
             // Codex starts the user's stdio MCP servers per thread, outside the shell policy.
             ...Object.fromEntries(
               (input.stdioMcpServers ?? []).map((name) => [

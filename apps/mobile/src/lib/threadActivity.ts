@@ -54,6 +54,7 @@ import {
   type LatheMcpToolPresentation,
 } from "@lathe/shared/latheMcpToolPresentation";
 import { resolveLatheMcpToolPresentation } from "@lathe/shared/latheMcpToolPresentationCopy";
+import { readoutSummary } from "@lathe/shared/readout";
 import type {
   ChatAttachment,
   CommandDisplayMode,
@@ -680,6 +681,9 @@ function itemIcon(item: OrchestrationV2TurnItem): ThreadFeedActivity["icon"] {
       return "zap";
     case "secret_request":
       return "lock";
+    // Fork: readouts.
+    case "readout":
+      return item.readout.state === "failed" ? "stop" : "check";
     case "feedback_request":
       return "message";
     case "handoff_request":
@@ -762,6 +766,8 @@ function itemSummary(
       return resolve(msg("Thread created"));
     case "secret_request":
       return item.label;
+    case "readout":
+      return item.readout.title;
     case "feedback_request":
       return resolve(msg("Feedback for the Lathe team"));
     case "handoff_request":
@@ -841,6 +847,8 @@ function itemPreview(item: OrchestrationV2TurnItem, resolve: MessageResolver): s
     case "secret_request":
     case "link_request":
       return item.reason || null;
+    case "readout":
+      return readoutSummary(item.readout);
     case "feedback_request":
       return item.preview.subject;
     case "handoff_request":

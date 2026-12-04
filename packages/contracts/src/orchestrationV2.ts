@@ -97,6 +97,7 @@ import {
   ForkThreadInternalUpdateCommand,
   ForkThreadUpdateCommand,
 } from "./forkOrchestration.ts";
+import { ReadoutRecordCommand, ReadoutTurnItemFields } from "./readout.ts";
 import {
   TurnTokenUsage,
   ToolActivitySurface,
@@ -2224,6 +2225,8 @@ export const OrchestrationV2TurnItem = Schema.Union([
     ...OrchestrationV2TurnItemBaseFields,
     ...OrchestrationV2SecretRequestFields,
   }),
+  // Fork: readouts.
+  Schema.Struct({ ...OrchestrationV2TurnItemBaseFields, ...ReadoutTurnItemFields }),
   Schema.Struct({
     ...OrchestrationV2TurnItemBaseFields,
     ...OrchestrationV2LinkRequestFields,
@@ -3137,6 +3140,8 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
     ...OrchestrationV2TurnItemJsonBaseFields,
     ...OrchestrationV2SecretRequestFields,
   }),
+  // Fork: readouts.
+  Schema.Struct({ ...OrchestrationV2TurnItemJsonBaseFields, ...ReadoutTurnItemFields }),
   Schema.Struct({
     ...OrchestrationV2TurnItemJsonBaseFields,
     ...OrchestrationV2LinkRequestFields,
@@ -4216,6 +4221,7 @@ const OrchestrationV2InternalCommand = Schema.Union([
     ),
   }),
   ForkThreadInternalUpdateCommand,
+  ReadoutRecordCommand,
   /**
    * Internal so no client can mark a request saved without the value being
    * stored.

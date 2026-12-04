@@ -3287,6 +3287,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-codex-token",
         browserToolsAvailable: true,
+        readoutFeed: { url: "http://127.0.0.1:43123/api/readouts", token: "feed-token" },
       });
       const requests: Array<unknown> = [];
       const preamble = codexReplayPreamble({
@@ -3340,6 +3341,8 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             mcp_optional_startup_grace_ms: 10_000,
             "features.concurrent_reasoning_summaries": true,
             "shell_environment_policy.set.LATHE_THREAD_ID": `thread-${scenario}`,
+            "shell_environment_policy.set.LATHE_READOUT_URL": "http://127.0.0.1:43123/api/readouts",
+            "shell_environment_policy.set.LATHE_READOUT_TOKEN": "feed-token",
             "mcp_servers.envprobe.env.LATHE_THREAD_ID": `thread-${scenario}`,
             "mcp_servers.lathe": {
               url: "http://127.0.0.1:43123/mcp",

@@ -86,6 +86,8 @@ export const RPC_REQUIRED_SCOPES = {
   // Fork: roadmap. roadmapDispatch, roadmapLinkConfigure and roadmapLinkMint are client-guarded above.
   [WS_METHODS.roadmapSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.roadmapLinkStatus]: AuthOrchestrationReadScope,
+  // Fork: readouts.
+  [WS_METHODS.readoutsSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.providerAuthComplete]: AuthProvidersManageScope,
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,
   [WS_METHODS.providerMcpSignInComplete]: AuthProvidersManageScope,

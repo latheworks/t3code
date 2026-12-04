@@ -1581,6 +1581,24 @@ describe("HTML renders in the timeline", () => {
     expect(turn(send("running")).some((entry) => entry.kind === "sent-message")).toBe(false);
   });
 
+  it("shows a settled readout in place through the turn fold", () => {
+    const readout = {
+      id: "tests",
+      title: "Tests",
+      state: "failed" as const,
+      progress: { value: 12, max: 20 },
+      startedAt: DateTime.formatIso(at(1)),
+      updatedAt: DateTime.formatIso(at(2)),
+    };
+    const entries = turn({ ...base("render", 2), type: "readout", readout });
+    expect(entries.find((entry) => entry.kind === "readout")).toMatchObject({
+      id: "render",
+      runId,
+      readout,
+    });
+    expect(rowsFor(entries, false)).toEqual(["message", "turn-fold", "readout", "message"]);
+  });
+
   it("hosts a captured MCP app after its tool row, from any provider's tool", () => {
     const mcpApp = {
       attachmentId: "render-thread-app-html",
