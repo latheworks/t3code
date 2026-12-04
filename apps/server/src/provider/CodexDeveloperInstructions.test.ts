@@ -41,6 +41,14 @@ describe("Codex runtime context", () => {
     NodeAssert.match(instructions, /as gpt 5\.3 codex with high effort reasoning effort/);
     NodeAssert.doesNotMatch(instructions, /<runtime_info>[^<]*\n/);
   });
+
+  // Fork: readouts. Codex streams its commands' output, so long ones show progress unasked.
+  it("tells Codex that long commands show progress without the readout wrapper", () => {
+    NodeAssert.match(
+      runtimeInstructions({ model: "gpt-6-luna" }),
+      /shows live progress from its output by itself/,
+    );
+  });
 });
 
 describe("Codex orchestration context", () => {

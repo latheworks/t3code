@@ -24,6 +24,11 @@ const READOUT_INSTRUCTIONS = `<readouts>
 For long or multi-step work, such as a test run, a build, a migration or a batch, show live progress with \`readout\`: start it, update it as steps finish, and end it with state done or failed. To follow one long command, such as a test suite, run it as \`lathe readout run -- <command>\` instead: its output is unchanged, and the readout tracks it and ends with its exit code. Skip both for quick work.
 </readouts>`;
 
+// Fork: readouts. Where the harness streams command output, Lathe reads progress from it.
+const STREAMED_READOUT_INSTRUCTIONS = `<readouts>
+For long or multi-step work, such as a migration or a batch, show live progress with \`readout\`: start it, update it as steps finish, and end it with state done or failed. A long command you run in the foreground, such as a test suite or a build, shows live progress from its output by itself. Run one as \`lathe readout run -- <command>\` only when it runs in the background or its final counts should stay in the thread. Skip both for quick work.
+</readouts>`;
+
 export type ThreadHistoryInstructionMode = "read" | "search";
 
 /**
@@ -68,6 +73,8 @@ export function buildRuntimeInstructions(runtime: {
   readonly threadHistory?: ThreadHistoryInstructionMode | undefined;
   /** False when the session's system prompt already carries the linking instructions. */
   readonly pullRequestLinking?: boolean;
+  /** Fork: readouts. The harness streams command output, so long commands show progress unasked. */
+  readonly commandOutputReadouts?: boolean;
   /** Adds the folder list of a multi-folder thread. */
   readonly runtimePolicy?: Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace"> | undefined;
 }): string {
@@ -87,11 +94,13 @@ export function buildRuntimeInstructions(runtime: {
     : "";
   const feedbackLine = AGENT_FEEDBACK_INSTRUCTIONS[runtime.agentFeedback ?? "off"];
   const feedback = feedbackLine ? `\n${feedbackLine}` : "";
+  const readouts =
+    runtime.commandOutputReadouts === true ? STREAMED_READOUT_INSTRUCTIONS : READOUT_INSTRUCTIONS;
   const workspace =
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
   // Fork: Lathe's blocks follow upstream's text. Upstream's recorded prompts begin with that
   // text, and replay matches them against what is built here.
-  const core = `${runtimeInfo}${pullRequestLinking}${feedback}\n\n${DOCUMENT_COMMENT_INSTRUCTIONS}\n\n${READOUT_INSTRUCTIONS}${threadHistory}`;
+  const core = `${runtimeInfo}${pullRequestLinking}${feedback}\n\n${DOCUMENT_COMMENT_INSTRUCTIONS}\n\n${readouts}${threadHistory}`;
   return [core, ...(workspace === "" ? [] : [workspace])].join("\n\n");
 }
 

@@ -60,6 +60,10 @@ forward. A lone "85%" or a date like "12/04" never starts one.
   management. Both sides take the same layer value, so they share one instance.
 - Only providers that stream command output (`command_output.delta`) get these readouts: Codex,
   Claude, Pi and Cursor. Commands that already report themselves through `lathe readout` are skipped.
+- The `<readouts>` instruction differs by provider for the same reason. Claude and Codex pass
+  `commandOutputReadouts`, so their agents run long foreground commands plainly and keep
+  `lathe readout run` for background commands and results that should stay in the thread. Every
+  other provider is still told to wrap, because nothing reads its command output.
 
 ## Rules that span components
 
