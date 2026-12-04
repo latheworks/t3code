@@ -500,7 +500,7 @@ it.effect("honors exact aliases and phrase boundaries in batch and streamed text
         { term: "C#", aliases: [] },
         { term: "React", aliases: ["瑞安特"] },
         { term: "Kubernetes", aliases: [] },
-        { term: "Lathe", aliases: [] },
+        { term: "T3 Code", aliases: [] },
         { term: "VSCode", aliases: [] },
         { term: "iOS", aliases: [] },
       ],
@@ -514,7 +514,7 @@ it.effect("honors exact aliases and phrase boundaries in batch and streamed text
       "a test with AI and AI. Bob, Roberts. O'Reilly and the publisher. (GitHub), git (hub). " +
       "GitHub's API, GitHub’s API, git’s hub, McDonald’s menu, King’s Cross. vitamin c and plan c. " +
       "我用GitHub和React，部署到Kubernetes上。Bob用GitHub。GitHubで管理する。" +
-      "Open Lathe and VSCode. I use iOS, not VSCODE or VSCODE's.";
+      "Open T3 Code and VSCode. I use iOS, not VSCODE or VSCODE's.";
     native.transcribe.mockResolvedValueOnce({ text: spoken });
     native.finish.mockResolvedValueOnce(spoken);
     expect(yield* speech.transcribe(pcm(), options)).toBe(expected);
@@ -537,12 +537,12 @@ it.effect("uses vocabulary only for supported transcription and always applies a
             speechCustomWords: [
               { term: "GitHub", aliases: [] },
               { term: "Bob", aliases: ["Robert"] },
-              { term: "Lathe", aliases: [] },
+              { term: "T3 Code", aliases: [] },
             ],
             speechHints: ["Server"],
           };
           const vocabulary =
-            supportsVocabulary && !translate ? ["Server", "GitHub", "Bob", "Lathe"] : undefined;
+            supportsVocabulary && !translate ? ["Server", "GitHub", "Bob", "T3 Code"] : undefined;
           native.transcribe.mockResolvedValueOnce({ text: "git hub and Robert on the server" });
           expect(yield* speech.transcribe(pcm(), options)).toBe(
             vocabulary ? "git hub and Bob on the server" : "GitHub and Bob on the server",
@@ -588,9 +588,34 @@ it.effect("unloads after the chosen idle period and reloads on the next recordin
     expect(native.dispose).not.toHaveBeenCalled();
     yield* TestClock.adjust(1);
     expect(native.dispose).toHaveBeenCalledOnce();
+    expect(yield* speech.status).toMatchObject({ modelLoadState: "unloaded" });
     yield* speech.transcribe(pcm(), DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS);
     expect(loadNative).toHaveBeenCalledTimes(2);
   }).pipe(Effect.provide(layer)),
+);
+
+it.effect(
+  "manually unloads the worker and keeps the selected model installed for the next run",
+  () =>
+    Effect.gen(function* () {
+      const speech = yield* SpeechService.SpeechService;
+      yield* speech.updateModelUnloadTimeout("never");
+      yield* speech.selectModel("fallback-model");
+      yield* speech.prepareModel;
+      expect(yield* speech.status).toMatchObject({ modelLoadState: "loaded" });
+
+      yield* speech.unloadModel();
+      yield* speech.unloadModel();
+      expect(native.dispose).toHaveBeenCalledOnce();
+      expect(yield* speech.status).toMatchObject({
+        state: "ready",
+        modelId: "fallback-model",
+        modelLoadState: "unloaded",
+        modelUnloadTimeout: "never",
+      });
+      expect(yield* speech.transcribe(pcm(), DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS)).toBe("hello");
+      expect(loadNative).toHaveBeenCalledTimes(2);
+    }).pipe(Effect.provide(layer)),
 );
 
 it.effect.each([
@@ -670,6 +695,9 @@ it.effect("holds model ownership until the stream scope closes and preserves sil
       const stream = yield* speech.startStream(DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS);
       const busy = yield* Effect.result(speech.selectModel("fallback-model"));
       expect(Result.isFailure(busy) && busy.failure).toMatchObject({ _tag: "SpeechBusyError" });
+      expect(yield* speech.status).toMatchObject({ modelLoadState: "busy" });
+      const unload = yield* Effect.result(speech.unloadModel());
+      expect(Result.isFailure(unload) && unload.failure).toMatchObject({ _tag: "SpeechBusyError" });
       yield* stream.feed(new Uint8Array(new Float32Array(160).buffer));
       expect(native.feed.mock.calls[0]?.[0]).toHaveLength(160);
       expect(yield* stream.finish).toBe("hello");

@@ -398,6 +398,21 @@ describe("serializeRenderedMarkdownFragment", () => {
     ]);
   });
 
+  it.each(["Wow!", "a\\!"])("keeps a copied link after %j from becoming an image", (prefix) => {
+    const href = "https://x.com/docs";
+    const paragraph = new FakeElement("P").append(
+      new FakeText(prefix),
+      new FakeElement("A", [], { href }).append(new FakeText("the docs")),
+    );
+    const container = new FakeElement("DIV").append(paragraph);
+    const pasted = readUserBack(serializeRenderedMarkdownFragment(asNode(container)));
+    expect(pasted.children.map(inline)).toEqual([
+      ["text", prefix],
+      ["a", "the docs"],
+    ]);
+    expect(elementsOf(pasted)[0]?.properties.href).toBe(href);
+  });
+
   it("copies email links with their address and drops in-app destinations", () => {
     const container = new FakeElement("DIV").append(
       new FakeElement("P").append(
@@ -449,8 +464,8 @@ describe("serializeRenderedMarkdownFragment", () => {
   it.each([
     ["array[index]", "https://example.com"] as const,
     ["C:\\repo\\file[1].ts", "https://example.com"] as const,
-    ["https://Lathe.CODES/docs.", "https://lathe.codes/docs."] as const,
-    ["https://Lathe.CODES/docs)", "https://t3.codes/docs)"] as const,
+    ["https://T3.CODES/docs.", "https://t3.codes/docs."] as const,
+    ["https://T3.CODES/docs)", "https://t3.codes/docs)"] as const,
     ...[
       "support@example.com?subject=Help",
       "foo",

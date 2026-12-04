@@ -64,18 +64,18 @@ describe("restoring pasted Markdown links", () => {
     {
       case: "bare web addresses that URL normalization rewrites",
       plain:
-        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://Lathe.CODES/docs, https://lathe.codes:443/docs, http://lathe.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
-      html: '<p>See <a href="https://t3.codes/">https://t3.codes</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://t3.codes/docs">https://Lathe.CODES/docs</a>, <a href="https://t3.codes/docs">https://lathe.codes:443/docs</a>, <a href="http://lathe.codes/docs">http://lathe.codes:80/docs</a>, <a href="https://t3.codes/?q=1">https://t3.codes?q=1</a>, and <a href="https://t3.codes/#top">https://t3.codes#top</a>.</p>',
+        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
+      html: '<p>See <a href="https://t3.codes/">https://t3.codes</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://t3.codes/docs">https://T3.CODES/docs</a>, <a href="https://t3.codes/docs">https://t3.codes:443/docs</a>, <a href="http://t3.codes/docs">http://t3.codes:80/docs</a>, <a href="https://t3.codes/?q=1">https://t3.codes?q=1</a>, and <a href="https://t3.codes/#top">https://t3.codes#top</a>.</p>',
       expected:
-        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://Lathe.CODES/docs, https://lathe.codes:443/docs, http://lathe.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
+        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
     },
     {
       case: "URL-shaped labels whose destination differs or cannot autolink bare",
       plain:
-        "Check https://t3.codes, https://t3.codes/docs, http://lathe.codes, https://Lathe.CODES/docs., and https://t3.codes/a b.",
-      html: '<p>Check <a href="https://example.org/other">https://t3.codes</a>, <a href="https://t3.codes/docs/">https://t3.codes/docs</a>, <a href="https://t3.codes/">http://lathe.codes</a>, <a href="https://lathe.codes/docs.">https://Lathe.CODES/docs.</a>, and <a href="https://t3.codes/a%20b">https://t3.codes/a b</a>.</p>',
+        "Check https://t3.codes, https://t3.codes/docs, http://t3.codes, https://T3.CODES/docs., and https://t3.codes/a b.",
+      html: '<p>Check <a href="https://example.org/other">https://t3.codes</a>, <a href="https://t3.codes/docs/">https://t3.codes/docs</a>, <a href="https://t3.codes/">http://t3.codes</a>, <a href="https://t3.codes/docs.">https://T3.CODES/docs.</a>, and <a href="https://t3.codes/a%20b">https://t3.codes/a b</a>.</p>',
       expected:
-        "Check [https://t3.codes](https://example.org/other), [https://t3.codes/docs](https://t3.codes/docs/), [http://lathe.codes](https://t3.codes/), [https://Lathe.CODES/docs.](https://lathe.codes/docs.), and [https://t3.codes/a b](https://t3.codes/a%20b).",
+        "Check [https://t3.codes](https://example.org/other), [https://t3.codes/docs](https://t3.codes/docs/), [http://t3.codes](https://t3.codes/), [https://T3.CODES/docs.](https://t3.codes/docs.), and [https://t3.codes/a b](https://t3.codes/a%20b).",
     },
   ])("keeps $case", ({ plain, html, expected }) => {
     expect(restorePastedMarkdownLinks(plain, html)).toBe(expected);
@@ -187,6 +187,37 @@ describe("copying rendered Markdown links", () => {
           anchor.textContent,
         ]),
       ).toEqual(links);
+    } finally {
+      selection.removeAllRanges();
+      container.remove();
+    }
+  });
+});
+
+describe("copying rendered inline code boundaries", () => {
+  it.each([
+    { edge: "before", nativeText: "before " },
+    { edge: "after", nativeText: " after" },
+  ])("copies prose $edge inline code without stray backticks", ({ edge, nativeText }) => {
+    const container = document.createElement("div");
+    container.innerHTML = "<p>before <code>middle</code> after</p>";
+    const paragraph = container.querySelector("p")!;
+    const code = paragraph.querySelector("code")!.firstChild!;
+    const range = document.createRange();
+    if (edge === "before") {
+      range.setStart(paragraph.firstChild!, 0);
+      range.setEnd(code, 0);
+    } else {
+      range.setStart(code, 6);
+      range.setEnd(paragraph.lastChild!, 6);
+    }
+    const selection = window.getSelection()!;
+    document.body.append(container);
+    try {
+      selection.removeAllRanges();
+      selection.addRange(range);
+      expect(selection.toString()).toBe(nativeText);
+      expect(chatMarkdownClipboardPayload(selection)?.text).toBe(edge);
     } finally {
       selection.removeAllRanges();
       container.remove();
