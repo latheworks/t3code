@@ -45,6 +45,22 @@ command's output. Where an agent's processes get `LATHE_THREAD_ID`, they also ge
 - Test runners are recognised from their output, not from the command line, so `npm test` and
   `make check` work too. The first runner whose output a line matches owns the rest of the run.
 
+## Readouts read from command output
+
+A command an agent runs plainly also gets a readout when its streamed output shows progress
+([`CommandReadouts.ts`](../../apps/server/src/fork/readout/CommandReadouts.ts)). The signals are a
+terminal progress escape (`OSC 9;4`), test runner output, or a step count or percentage seen moving
+forward. A lone "85%" or a date like "12/04" never starts one.
+
+- **These readouts are never written.** The command's own row already records what happened, so a
+  settled card would repeat it. The hub drops them, unwritten, when the command or the run ends.
+- **The provider event pump publishes to a tap,
+  [`CommandActivity`](../../apps/server/src/fork/readout/CommandActivity.ts).** The pump lives inside
+  the orchestration runtime, while the hub sits above it, because `ReadoutRuns` needs thread
+  management. Both sides take the same layer value, so they share one instance.
+- Only providers that stream command output (`command_output.delta`) get these readouts: Codex,
+  Claude, Pi and Cursor. Commands that already report themselves through `lathe readout` are skipped.
+
 ## Rules that span components
 
 - The hub reads orchestration once per run, through the `ReadoutRuns` port, and never once per

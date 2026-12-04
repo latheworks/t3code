@@ -12942,5 +12942,17 @@
         "other": ["Tried to update ", ["count"], " readouts"]
       }
     ]
-  ]
+  ],
+  "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
+  "78c45740060bef13": [["rate"], "/s"],
+  "b87d666323a53d73": ["uppdaterad för ", ["duration"], " sedan"],
+  "bebce1b489dc90e1": [["duration"], " kvar"],
+  "9100b3e78f1c03c8": "Misslyckades",
+  "6f51afc5569aab2b": "Stoppad",
+  "a66243a00aa8f3b2": "Klar",
+  "21231352575e6dc5": "Visar mätarkorten",
+  "41ba6e15479afc17": "Mätare",
+  "93505312117ad645": "Dölj mätare",
+  "9534bd6c98f7dbe9": "Mätare",
+  "6f753f62eed88a9d": "Visa mätare"
 }

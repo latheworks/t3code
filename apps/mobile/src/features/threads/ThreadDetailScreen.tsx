@@ -200,6 +200,8 @@ import { ComposerFeedback } from "./ComposerFeedback";
 import { ComposerUsageLimits } from "./ComposerUsageLimits";
 import { PendingUserInputCard } from "./PendingUserInputCard";
 import { ProviderSubagentBar } from "./ProviderSubagentBar";
+// Fork: readouts.
+import { ReadoutDock } from "./ReadoutDock";
 import { ThreadCreationFailedCard } from "./ThreadCreationFailedCard";
 import {
   FLOATING_WORKING_CONTROL_COVERAGE,
@@ -1816,6 +1818,13 @@ function ThreadDetailBody(
                     />
                     {props.draftMode ? null : (
                       <ThreadSideChatsRow
+                        environmentId={props.environmentId}
+                        threadId={props.selectedThread.id}
+                      />
+                    )}
+                    {/* Fork: readouts. */}
+                    {props.draftMode ? null : (
+                      <ReadoutDock
                         environmentId={props.environmentId}
                         threadId={props.selectedThread.id}
                       />

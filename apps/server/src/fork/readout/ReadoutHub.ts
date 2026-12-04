@@ -49,11 +49,19 @@ export class ReadoutRuns extends Context.Service<ReadoutRuns, ReadoutRunsShape>(
   "lathe/fork/readout/ReadoutHub/ReadoutRuns",
 ) {}
 
+export interface ReadoutUpdateOptions {
+  /** Shown while running but never written, for readouts something else already records. */
+  readonly ephemeral?: boolean;
+}
+
 export interface ReadoutHubShape {
   readonly update: (
     threadId: ThreadId,
     update: ReadoutUpdate,
+    options?: ReadoutUpdateOptions,
   ) => Effect.Effect<Readout, ReadoutError>;
+  /** Removes a running readout without writing it. */
+  readonly discard: (threadId: ThreadId, id: ReadoutId) => Effect.Effect<void>;
   /** A snapshot of the thread's running readouts, then patches. Never ends on its own. */
   readonly subscribe: (threadId: ThreadId) => Stream.Stream<ReadoutFrame, ReadoutError>;
 }
@@ -65,6 +73,7 @@ export class ReadoutHub extends Context.Service<ReadoutHub, ReadoutHubShape>()(
 interface ThreadReadouts {
   readonly run: ReadoutRun;
   readonly running: Map<ReadoutId, Readout>;
+  readonly ephemeral: Set<ReadoutId>;
 }
 
 interface Subscriber {
@@ -118,7 +127,10 @@ const make = Effect.gen(function* () {
     const now = yield* nowIso;
     yield* Effect.forEach(
       state.running.values(),
-      (readout) => settle(threadId, state.run, { ...readout, state: "stopped", updatedAt: now }),
+      (readout) =>
+        state.ephemeral.has(readout.id)
+          ? notify(threadId, readout.id, "removed")
+          : settle(threadId, state.run, { ...readout, state: "stopped", updatedAt: now }),
       { discard: true },
     );
   });
@@ -134,7 +146,7 @@ const make = Effect.gen(function* () {
             message: "Readouts need a running turn in this thread.",
           });
         }
-        const state: ThreadReadouts = { run, running: new Map() };
+        const state: ThreadReadouts = { run, running: new Map(), ephemeral: new Set() };
         threads.set(threadId, state);
         yield* runs.awaitRunEnd(threadId, run.runId).pipe(
           Effect.catch((error) =>
@@ -150,7 +162,7 @@ const make = Effect.gen(function* () {
     );
 
   const update: ReadoutHubShape["update"] = Effect.fn("ReadoutHub.update")(
-    function* (threadId, input) {
+    function* (threadId, input, options) {
       const state = threads.get(threadId) ?? (yield* attach(threadId));
       const previous = state.running.get(input.id);
       if (previous === undefined && state.running.size >= READOUT_MAX_RUNNING_PER_THREAD) {
@@ -159,9 +171,13 @@ const make = Effect.gen(function* () {
         });
       }
       const next = applyReadoutUpdate(previous, input, yield* nowIso);
+      if (previous === undefined && options?.ephemeral === true) state.ephemeral.add(next.id);
       if (next.state === "running") {
         state.running.set(next.id, next);
         yield* notify(threadId, next.id, "changed");
+      } else if (state.ephemeral.delete(next.id)) {
+        state.running.delete(next.id);
+        yield* notify(threadId, next.id, "removed");
       } else {
         state.running.delete(next.id);
         yield* settle(threadId, state.run, next);
@@ -169,6 +185,14 @@ const make = Effect.gen(function* () {
       return next;
     },
   );
+
+  const discard: ReadoutHubShape["discard"] = (threadId, id) =>
+    Effect.suspend(() => {
+      const state = threads.get(threadId);
+      if (state === undefined || !state.running.delete(id)) return Effect.void;
+      state.ephemeral.delete(id);
+      return notify(threadId, id, "removed");
+    });
 
   const frameFor = (threadId: ThreadId, subscriber: Subscriber): ReadoutFrame | undefined => {
     const running = threads.get(threadId)?.running;
@@ -228,7 +252,7 @@ const make = Effect.gen(function* () {
       }),
     );
 
-  return ReadoutHub.of({ update, subscribe });
+  return ReadoutHub.of({ update, discard, subscribe });
 });
 
 export const layer: Layer.Layer<ReadoutHub, never, ReadoutRuns> = Layer.effect(ReadoutHub, make);

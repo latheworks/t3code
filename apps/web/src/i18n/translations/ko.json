@@ -21674,13 +21674,13 @@
   ],
   "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
   "78c45740060bef13": [["rate"], "/s"],
-  "b87d666323a53d73": ["updated ", ["duration"], " ago"],
-  "bebce1b489dc90e1": [["duration"], " left"],
-  "9100b3e78f1c03c8": "Failed",
-  "6f51afc5569aab2b": "Stopped",
-  "a66243a00aa8f3b2": "Done",
-  "41ba6e15479afc17": "Readouts",
-  "6f753f62eed88a9d": "Show readouts",
-  "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts"
+  "b87d666323a53d73": [["duration"], " 전에 업데이트됨"],
+  "bebce1b489dc90e1": [["duration"], " 남음"],
+  "9100b3e78f1c03c8": "실패",
+  "6f51afc5569aab2b": "중지됨",
+  "a66243a00aa8f3b2": "완료",
+  "41ba6e15479afc17": "진행 표시",
+  "6f753f62eed88a9d": "진행 표시 보기",
+  "9534bd6c98f7dbe9": "진행 표시",
+  "93505312117ad645": "진행 표시 숨기기"
 }

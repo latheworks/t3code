@@ -71,6 +71,8 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
+// Fork: readouts.
+import * as CommandActivity from "../fork/readout/CommandActivity.ts";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import {
   makeProviderFailure,
@@ -837,6 +839,8 @@ function layerTest(input: {
     IdAllocator.layer,
     layerConfiguredMcpRegistry,
     McpProviderSessions.layer,
+    // Fork: readouts.
+    CommandActivity.layer,
     ProviderSessionManager.layerWithOptions({
       ...(input.idleTimeoutMs === undefined ? {} : { idleTimeoutMs: input.idleTimeoutMs }),
       ...(input.maxIdlePinMs === undefined ? {} : { maxIdlePinMs: input.maxIdlePinMs }),
@@ -847,6 +851,7 @@ function layerTest(input: {
           CommandOutputHub.layer.pipe(
             Layer.provide(Layer.merge(layerConfiguredEventSink, layerTestStores)),
           ),
+          CommandActivity.layer,
           layerConfiguredEventSink,
           IdAllocator.layer,
           layerProviderEventIngestorTest,
@@ -5142,6 +5147,10 @@ it.effect(
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
         const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+        const published: Array<CommandActivity.CommandActivityEvent> = [];
+        yield* (yield* CommandActivity.CommandActivity).listen((event) =>
+          Effect.sync(() => void published.push(event)),
+        );
         const now = yield* DateTime.now;
         const projectId = yield* idAllocator.allocate.project({
           fixtureName: "provider-session-manager-session-request",
@@ -5273,6 +5282,13 @@ it.effect(
         yield* Queue.offerAll(adapterEvents!, [
           ...commandEvents,
           {
+            type: "command_output.delta",
+            driver: CODEX_DRIVER,
+            threadId,
+            itemId: command.id,
+            chunk: "finished\n",
+          },
+          {
             type: "turn_item.updated",
             driver: CODEX_DRIVER,
             sessionScoped: true,
@@ -5327,6 +5343,22 @@ it.effect(
         assert.equal(node?.status, "waiting");
         assert.equal(turnItem?.runId, null);
         assert.equal(turnItem?.status, "waiting");
+        // Fork: readouts. Commands and their output reach readouts without passing through storage.
+        assert.deepEqual(
+          published
+            .filter((event) => event.threadId === threadId)
+            .map((event) =>
+              event.kind === "command"
+                ? [event.kind, event.itemId, event.input, event.active]
+                : [event.kind, event.itemId, event.chunk],
+            ),
+          [
+            ["command", anchored.id, "echo retained", true],
+            ["command", command.id, "echo retained", true],
+            ["command", command.id, "echo retained", false],
+            ["output", command.id, "finished\n"],
+          ],
+        );
       });
 
       yield* effect.pipe(Effect.provide(layerTest({ state, idleTimeoutMs: 1000 })));

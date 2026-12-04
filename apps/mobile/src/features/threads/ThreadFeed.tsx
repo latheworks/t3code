@@ -48,6 +48,8 @@ import { LinkRequestCard } from "./LinkRequestCard";
 import { FeedbackRequestCard } from "./FeedbackRequestCard";
 import { HandoffRequestCard } from "./HandoffRequestCard";
 import { SecretRequestCard } from "./SecretRequestCard";
+// Fork: readouts.
+import { SettledReadoutCard } from "./ReadoutCard";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import {
   WorktreePreparingHeader,
@@ -262,6 +264,8 @@ import {
   isContextCompactionActivityGroup,
   isContextHandoffActivityGroup,
   isLinkRequestActivityGroup,
+  // Fork: readouts.
+  isReadoutActivityGroup,
   isFeedbackRequestActivityGroup,
   isHandoffRequestActivityGroup,
   isSecretRequestActivityGroup,
@@ -2316,6 +2320,12 @@ function renderFeedEntry(
         iconColor={iconSubtleColor}
       />
     );
+  }
+
+  // Fork: readouts.
+  if (entry.type === "activity-group" && isReadoutActivityGroup(entry)) {
+    const item = entry.activities[0]!.projectedItem.item;
+    return item.type === "readout" ? <SettledReadoutCard readout={item.readout} /> : null;
   }
 
   if (entry.type === "activity-group" && isLinkRequestActivityGroup(entry)) {
