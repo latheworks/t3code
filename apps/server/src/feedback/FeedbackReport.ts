@@ -195,6 +195,8 @@ export const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
   "lathe theme set",
   "lathe theme clear",
   "lathe theme show",
+  // Fork: readouts.
+  "lathe readout",
   "lathe trace",
   "lathe trace summary",
   "lathe doctor",
