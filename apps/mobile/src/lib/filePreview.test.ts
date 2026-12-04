@@ -284,6 +284,8 @@ vi.mock("../components/ui/FilePreviewModal", () => ({
       : null,
 }));
 vi.mock("../components/ui/VideoPreviewModal", () => ({ VideoPreviewModal: () => null }));
+// Fork: readouts. The card's charts use reanimated and svg exports the mocks above leave out.
+vi.mock("../features/threads/ReadoutCard", () => ({ SettledReadoutCard: () => null }));
 vi.mock("../components/ComposerContextSheet", () => ({}));
 vi.mock("../native/useOpenPullRequest", () => ({ useOpenPullRequest: () => vi.fn() }));
 vi.mock("../native/useMarkdownImageSource", () => ({ useMarkdownImageSource: () => vi.fn() }));
