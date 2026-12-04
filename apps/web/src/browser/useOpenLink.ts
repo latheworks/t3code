@@ -11,6 +11,7 @@ import {
   canOpenLinksInApp,
   resolveBrowserLinkTargetPreference,
   resolveLinkTarget,
+  type ResolveLinkTargetInput,
 } from "./browserLinkTarget";
 import { tagAuthRelayTab, type AuthRelayTag } from "./authRelayTabs";
 import { isBrowserSettingsReadError, openUrlInPreview } from "./openFileInPreview";
@@ -22,11 +23,7 @@ const NO_MODIFIER = { metaKey: false, ctrlKey: false } as const;
 export function useOpenLink(threadRef: ScopedThreadRef | null | undefined): (
   url: string,
   options?: {
-    readonly event?: {
-      readonly metaKey: boolean;
-      readonly ctrlKey: boolean;
-      readonly button?: number | undefined;
-    };
+    readonly event?: ResolveLinkTargetInput["event"];
     readonly threadRef?: ScopedThreadRef | undefined;
     /** A pending sign-in this link belongs to; an in-app tab is tagged so the desktop can relay its return. */
     readonly authRelay?: AuthRelayTag | undefined;
