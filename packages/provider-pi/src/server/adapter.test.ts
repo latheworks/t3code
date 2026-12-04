@@ -2256,6 +2256,7 @@ describe("PiAdapterV2", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-pi-token",
         browserToolsAvailable: true,
+        readoutFeed: { url: "http://127.0.0.1:43123/api/readouts", token: "feed-token" },
       });
       const fake = yield* makeFakePi;
       yield* openRuntime(fake);
@@ -2273,6 +2274,8 @@ describe("PiAdapterV2", () => {
       assert.equal(spawn.env.LATHE_MCP_BEARER_TOKEN, "secret-pi-token");
       assert.equal(spawn.env.LATHE_PI_RUNTIME_MODE, "full-access");
       assert.equal(spawn.env.LATHE_THREAD_ID, THREAD_ID);
+      assert.equal(spawn.env.LATHE_READOUT_URL, "http://127.0.0.1:43123/api/readouts");
+      assert.equal(spawn.env.LATHE_READOUT_TOKEN, "feed-token");
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 

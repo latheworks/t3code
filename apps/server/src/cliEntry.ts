@@ -5,8 +5,8 @@ import { enableCliCompileCache } from "./cliCompileCache.ts";
 
 /**
  * Routes CLI arguments before the full CLI module graph (seconds of evaluation) loads, for hot
- * paths other processes spawn repeatedly: `acp-mcp-bridge`, `acp-mcp-call`, `--version` and
- * `__ssh-helper`. Anything else, including an argument shape a fast path does not recognise,
+ * paths other processes spawn repeatedly: `acp-mcp-bridge`, `acp-mcp-call`, `--version`,
+ * `__ssh-helper` and `readout`. Anything else, including an argument shape a fast path does not recognise,
  * defers to ./binCli.ts so the real CLI's output stays the single source of truth.
  */
 export interface CliEntryLoaders {
@@ -21,6 +21,10 @@ export interface CliEntryLoaders {
     readonly matchSshHelperFastPath: (
       args: ReadonlyArray<string>,
     ) => (() => Promise<void>) | undefined;
+  }>;
+  // Fork: readouts. Agents' commands run it once per update.
+  readonly readout: () => Promise<{
+    readonly runReadoutCli: (args: ReadonlyArray<string>) => Promise<number>;
   }>;
 }
 
@@ -40,6 +44,7 @@ export const cliEntryLoaders: CliEntryLoaders = {
   },
   acpMcp: () => import("./mcp/AcpMcpStdioBridge.ts"),
   sshHelper: () => import("./cli/sshHelperFastPath.ts"),
+  readout: () => import("./fork/readout/readoutCli.ts"),
 };
 
 export const runCliEntry = async (
@@ -59,6 +64,11 @@ export const runCliEntry = async (
   // stays on the full CLI. The launch script always captures the output.
   if (command === "--version" && args.length === 1 && !stdoutIsTty) {
     process.stdout.write(`${FORK_IDENTITY.cliBin} v${packageJson.version}\n`);
+    return;
+  }
+  if (command === "readout") {
+    const { runReadoutCli } = await loaders.readout();
+    process.exitCode = await runReadoutCli(args.slice(1));
     return;
   }
   if (command === "__ssh-helper") {

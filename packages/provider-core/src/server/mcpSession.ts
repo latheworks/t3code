@@ -6,6 +6,8 @@ import type {
 } from "@lathe/contracts";
 import type * as Effect from "effect/Effect";
 
+import type { ReadoutFeedCredential } from "./readoutFeed.ts";
+
 /**
  * Sent by MCP clients that cannot defer tools themselves. `"deferred"` lists a core set plus
  * `tool_search` (for clients that reload on `notifications/tools/list_changed`); `"deferred-proxy"`
@@ -61,6 +63,8 @@ export interface McpProviderSessionConfig {
   readonly hasPendingWake?: Effect.Effect<boolean>;
   /** The user's servers and skill switches; absent means none. */
   readonly tools?: McpProviderSessionTools;
+  // Fork: readouts.
+  readonly readoutFeed?: ReadoutFeedCredential;
 }
 
 export function withAgentDeviceEnvironment(

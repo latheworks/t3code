@@ -288,6 +288,8 @@ export const make = Effect.gen(function* () {
       roadmap: true,
       // Fork: roadmap.
       roadmapLink: true,
+      // Fork: readouts.
+      readouts: true,
       serverResolvedCommandContext: true,
       threadStop: true,
       threadWorkspaceMoves: true,

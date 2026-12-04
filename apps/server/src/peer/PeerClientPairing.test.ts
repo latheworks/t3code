@@ -28,6 +28,7 @@ import { Toolkit } from "effect/ai";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
+import * as ReadoutFeed from "../fork/readout/ReadoutFeed.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as McpToolAccess from "../mcp/McpToolAccess.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -202,6 +203,7 @@ it.effect("only a full-access link's own session reaches the box's pairing route
 
       // An agent's thread credential, which a link-started agent holds too, is not a session.
       const registry = yield* McpSessionRegistry.layer.pipe(
+        Layer.provide(Layer.mock(ReadoutFeed.ReadoutFeed)({ token: () => Effect.succeed("feed") })),
         Layer.provide(
           Layer.succeed(ServerEnvironment.ServerEnvironment, {
             getEnvironmentId: Effect.succeed(box.environmentId),

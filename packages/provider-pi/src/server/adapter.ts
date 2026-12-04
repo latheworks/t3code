@@ -49,6 +49,7 @@ import * as ProviderHost from "@lathe/provider-core/server/ProviderHost";
 import { providerMessageTextWithAttachmentPaths } from "@lathe/provider-core/server/attachmentPrompt";
 import { mcpToolPresentation } from "@lathe/provider-core/server/mcpToolPresentation";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
+import { readoutFeedEnvironment } from "@lathe/provider-core/server/readoutFeed";
 import { parsePiCompactCommand, type PiCompactCommand } from "./commands.ts";
 import { mergeProviderInstanceEnvironment } from "@lathe/provider-core/server/instanceEnvironment";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
@@ -546,7 +547,12 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           const launch = buildPiRpcLaunch({
             launchArgs: resolvedLaunchArgs.args,
             // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
-            environment: { ...options.environment, LATHE_THREAD_ID: input.threadId },
+            environment: {
+              ...options.environment,
+              LATHE_THREAD_ID: input.threadId,
+              // Fork: readouts.
+              ...readoutFeedEnvironment(mcpSession?.readoutFeed),
+            },
             mcpSession,
             extensionPath,
             sessionPath,

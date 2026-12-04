@@ -177,6 +177,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   roadmap: Schema.optionalKey(Schema.Boolean),
   /** Fork: roadmap. Server can link to a roadmap home on another environment, and mint links as one. */
   roadmapLink: Schema.optionalKey(Schema.Boolean),
+  /** Fork: readouts. Server serves readouts.subscribe and the readout MCP tool. */
+  readouts: Schema.optionalKey(Schema.Boolean),
   threadPullRequestWatch: Schema.optionalKey(Schema.Boolean),
   pullRequestStackActions: Schema.optionalKey(Schema.Boolean),
   serverSelfUpdate: Schema.optionalKey(ServerSelfUpdateCapability),

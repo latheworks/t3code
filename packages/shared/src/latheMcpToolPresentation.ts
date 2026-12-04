@@ -92,6 +92,8 @@ export type LatheMcpToolSummaryAction =
   | "html-preview"
   | "html-render"
   | "send-to-user"
+  // Fork: readouts.
+  | "readout"
   // Fork: document comment tools.
   | "comment-list"
   | "comment-resolve"
@@ -546,6 +548,8 @@ const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
+  // Fork: readouts.
+  readout: tool(["Update", "Updating", "Updated", "a readout"], "readout"),
 };
 
 export const LATHE_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(LATHE_MCP_TOOLS));

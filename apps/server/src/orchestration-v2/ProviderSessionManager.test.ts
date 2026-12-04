@@ -50,6 +50,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as McpProviderSession from "@lathe/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
+import * as ReadoutFeed from "../fork/readout/ReadoutFeed.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -874,6 +875,7 @@ const layerTestMcpRegistry = Layer.effect(
   McpSessionRegistry.McpSessionRegistry,
   McpSessionRegistry.__testing.make(),
 ).pipe(
+  Layer.provide(Layer.mock(ReadoutFeed.ReadoutFeed)({ token: () => Effect.succeed("feed") })),
   Layer.provide(Layer.succeed(HttpServer.HttpServer, fakeHttpServer)),
   Layer.provide(Layer.succeed(ServerEnvironment.ServerEnvironment, fakeEnvironment)),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),

@@ -118,6 +118,9 @@ import * as DocumentCommentsHandlers from "./toolkits/documentComments/handlers.
 import { DocumentCommentsToolkit } from "./toolkits/documentComments/tools.ts";
 // Fork: roadmap.
 import * as RoadmapHandlers from "./toolkits/roadmap/handlers.ts";
+// Fork: readouts.
+import * as ReadoutHandlers from "./toolkits/readout/handlers.ts";
+import { ReadoutToolkit } from "./toolkits/readout/tools.ts";
 import { RoadmapToolkit } from "./toolkits/roadmap/tools.ts";
 import * as ThreadHistoryHandlers from "./toolkits/threadHistory/handlers.ts";
 import {
@@ -1754,6 +1757,9 @@ export const layerThreadHistoryToolkit = imageToolRegistration(
 // Fork: roadmap.
 export const layerRoadmapToolkit = toolkitRegistration(RoadmapToolkit, RoadmapHandlers.layer);
 
+// Fork: readouts.
+const layerReadoutToolkit = toolkitRegistration(ReadoutToolkit, ReadoutHandlers.layer);
+
 /**
  * `McpServer` for in-process calls, which provide `McpInvocationContext`
  * around `callTool` as the auth middleware does for each /mcp request.
@@ -1805,6 +1811,8 @@ export const layerTools = Layer.mergeAll(
   layerThreadHistoryToolkit,
   // Fork: roadmap.
   layerRoadmapToolkit,
+  // Fork: readouts.
+  layerReadoutToolkit,
 );
 
 const enabledWhenFallbackClient = {

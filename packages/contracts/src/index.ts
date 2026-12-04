@@ -55,6 +55,7 @@ export * from "./threadDependencies.ts";
 export * from "./forkOrchestration.ts";
 export * from "./forkUsageAccountLogin.ts";
 export * from "./forkBackgroundUsage.ts";
+export * from "./readout.ts";
 // Fork: roadmap.
 export * from "./roadmap.ts";
 export * from "./latheProjectFile.ts";

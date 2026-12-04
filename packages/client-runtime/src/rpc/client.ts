@@ -94,7 +94,9 @@ export type EnvironmentSubscriptionRpcTag =
   // Fork: live gateway status.
   | typeof WS_METHODS.usageLimitSourceWatch
   // Fork: roadmap.
-  | typeof WS_METHODS.roadmapSubscribe;
+  | typeof WS_METHODS.roadmapSubscribe
+  // Fork: readouts.
+  | typeof WS_METHODS.readoutsSubscribe;
 
 export type EnvironmentStreamCommandRpcTag =
   | typeof WS_METHODS.chatGptHandoffSubscribe

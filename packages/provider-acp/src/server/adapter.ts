@@ -92,6 +92,7 @@ import { makeAcpMcpOverAcpBridge, type AcpMcpOverAcpBridge } from "./mcpOverAcpB
 import { mcpToolPresentation } from "@lathe/provider-core/server/mcpToolPresentation";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import * as McpProviderSession from "@lathe/provider-core/server/mcpSession";
+import { readoutFeedEnvironment } from "@lathe/provider-core/server/readoutFeed";
 import {
   applyAcpAgentTerminalUpdate,
   MAX_AGENT_TERMINAL_OUTPUT_CHARS,
@@ -1295,6 +1296,8 @@ function acpMcpContext(
       // the same variable (PortScanner.AGENT_THREAD_ENV; a string literal here
       // because this package cannot reach apps/server).
       LATHE_THREAD_ID: session.threadId,
+      // Fork: readouts.
+      ...readoutFeedEnvironment(session.readoutFeed),
       LATHE_ACP_MCP_ENDPOINT: session.endpoint,
       LATHE_ACP_MCP_AUTHORIZATION: session.authorizationHeader,
       LATHE_ACP_MCP_NODE: self.command,

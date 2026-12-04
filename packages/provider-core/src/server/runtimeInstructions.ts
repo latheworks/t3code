@@ -19,6 +19,11 @@ const DOCUMENT_COMMENT_INSTRUCTIONS = `<document_comments>
 The user can leave comments on workspace documents. When a message includes review comments whose section reads \`Document comment <id>\`, those are the user's comments on a workspace document. Address each one, then call resolve_document_comment with that id and a one-sentence note of what changed. list_document_comments shows the open ones. If a resolve call fails, report that failure instead of claiming the comment is resolved.
 </document_comments>`;
 
+// Fork: readouts.
+const READOUT_INSTRUCTIONS = `<readouts>
+For long or multi-step work, such as a test run, a build, a migration or a batch, show live progress with \`readout\`: start it, update it as steps finish, and end it with state done or failed. To follow one long command, such as a test suite, run it as \`lathe readout run -- <command>\` instead: its output is unchanged, and the readout tracks it and ends with its exit code. Skip both for quick work.
+</readouts>`;
+
 export type ThreadHistoryInstructionMode = "read" | "search";
 
 /**
@@ -86,7 +91,7 @@ export function buildRuntimeInstructions(runtime: {
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
   // Fork: Lathe's blocks follow upstream's text. Upstream's recorded prompts begin with that
   // text, and replay matches them against what is built here.
-  const core = `${runtimeInfo}${pullRequestLinking}${feedback}\n\n${DOCUMENT_COMMENT_INSTRUCTIONS}${threadHistory}`;
+  const core = `${runtimeInfo}${pullRequestLinking}${feedback}\n\n${DOCUMENT_COMMENT_INSTRUCTIONS}\n\n${READOUT_INSTRUCTIONS}${threadHistory}`;
   return [core, ...(workspace === "" ? [] : [workspace])].join("\n\n");
 }
 

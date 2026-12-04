@@ -32,6 +32,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 | Linked environment (peer link)                                                                      | OAuth client `t3code-peer-link`                                          | Work it starts carries its `linkOrigin` and never exceeds the access it was paired with. A thread moved here arrives the same way; only a user of this environment can adopt it, which lifts that limit for that thread. |
 | Agent run by Lathe                                                                                  | Thread's runtime mode and thread credential                              | Within its runtime mode, managed policy, and the MCP access declared per tool.                                                                                                                                           |
 | Guest link                                                                                          | HMAC token for one share                                                 | Read one thread and propose messages. Never a session; no RPC, WebSocket, or MCP path accepts it.                                                                                                                        |
+| Readout feed token                                                                                  | `LATHE_READOUT_TOKEN`, set in the processes a Lathe agent starts         | Post readouts to one thread while it has a run, on `/api/readouts` only. Never a session; no other route accepts it.                                                                                                     |
 | Signed asset URL                                                                                    | Minted with `filesystem:read`                                            | One file, by device and inode identity, until it expires.                                                                                                                                                                |
 | Webhook sender                                                                                      | A task's webhook URL, plus its signing secret when the task requires one | Start that one task's run with content of its choosing. Nothing in the request is trusted beyond the signature check.                                                                                                    |
 | T3 Connect relay                                                                                    | Environment link                                                         | Trusted broker for mint requests. It never sees environment session tokens. With `requireConnectDeviceApproval` on, a new device key also needs approval from someone with `access:write`.                               |
@@ -52,8 +53,9 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 4. **Guest escape.** A guest token reading another thread, acting beyond
    proposing messages, or surviving a closed or replaced share.
 5. **Revocation that doesn't take effect.** A revoked session, device key,
-   pairing link, or peer link that still works. Documented exception: signed
-   asset URLs last until they expire.
+   pairing link, or peer link that still works. Documented exceptions: signed
+   asset URLs last until they expire, and readout feed tokens last until the
+   server's `readout-feed-signing-key` secret is deleted.
 6. **Credential exposure.** Tokens or secrets reaching logs, traces, telemetry,
    the relay, socket URLs (outside short-lived tickets), the access read model,
    or error messages. A token sent to an address that has not answered as the
@@ -117,6 +119,10 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   the setting and the value still applies, or when the value leaks (see 6).
   Choosing a host does not make it trusted: what a configured endpoint can do
   to the server or its clients stays in scope.
+- Every process a Lathe agent starts holds its thread's readout feed token, so
+  repository code the agent runs can show, change or end readouts in that
+  thread. A readout only displays what it is sent. It is a finding when the
+  token reaches another thread or any other route, or leaks (see 6).
 - An attacker already running code as the same OS user. That includes one whose
   only move is to rewrite files that user owns outside a workspace: Lathe's
   data directory, its installed helpers, the user's own config. Another OS
@@ -130,6 +136,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - Per-RPC scopes: [`auth/RpcAuthorization.ts`](apps/server/src/auth/RpcAuthorization.ts). It also enforces the scopes [`clientRpcPermissions.ts`](packages/contracts/src/clientRpcPermissions.ts) declares for client UI.
 - MCP: [`auth/McpOAuth.ts`](apps/server/src/auth/McpOAuth.ts), [`mcp/McpToolAccess.ts`](apps/server/src/mcp/McpToolAccess.ts), [`mcp/threadAccess.ts`](apps/server/src/mcp/threadAccess.ts), [`mcp/linkOrigin.ts`](apps/server/src/mcp/linkOrigin.ts)
 - Guest links: [`guest/GuestShareService.ts`](apps/server/src/guest/GuestShareService.ts)
+- Readout feed: [`fork/readout/ReadoutFeed.ts`](apps/server/src/fork/readout/ReadoutFeed.ts), [`fork/readout/ReadoutFeedRoute.ts`](apps/server/src/fork/readout/ReadoutFeedRoute.ts)
 - Files and assets: [`workspace/WorkspaceFileSystem.ts`](apps/server/src/workspace/WorkspaceFileSystem.ts), [`assets/AssetAccess.ts`](apps/server/src/assets/AssetAccess.ts)
 - Managed policy: [`apps/server/src/policy`](apps/server/src/policy)
 - T3 Connect: [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`EnvironmentConnector.ts`](infra/relay/src/environments/EnvironmentConnector.ts)

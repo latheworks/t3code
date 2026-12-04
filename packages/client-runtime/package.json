@@ -455,6 +455,14 @@
       "types": "./src/state/documentComments.ts",
       "default": "./src/state/documentComments.ts"
     },
+    "./state/readouts": {
+      "types": "./src/state/readouts.ts",
+      "default": "./src/state/readouts.ts"
+    },
+    "./readout/frames": {
+      "types": "./src/readout/readoutFrames.ts",
+      "default": "./src/readout/readoutFrames.ts"
+    },
     "./state/roadmap": {
       "types": "./src/state/roadmap.ts",
       "default": "./src/state/roadmap.ts"

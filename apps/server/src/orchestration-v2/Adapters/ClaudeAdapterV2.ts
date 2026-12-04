@@ -249,6 +249,10 @@ import {
   normalizeMcpText,
 } from "@lathe/provider-core/server/mcpToolPresentation";
 import * as McpProviderSession from "@lathe/provider-core/server/mcpSession";
+import {
+  type ReadoutFeedCredential,
+  readoutFeedEnvironment,
+} from "@lathe/provider-core/server/readoutFeed";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import {
@@ -2476,6 +2480,8 @@ export function claudeQueryEnvironment(
   appThread: Pick<OrchestrationV2AppThread, "lineage">,
   subagentPromptCacheTtl: "5m" | "1h" | undefined,
   resume = false,
+  // Fork: readouts.
+  readoutFeed?: ReadoutFeedCredential,
 ): NodeJS.ProcessEnv {
   const promptCacheTtl =
     appThread.lineage.relationshipToParent === "subagent" &&
@@ -2484,13 +2490,14 @@ export function claudeQueryEnvironment(
       ? subagentPromptCacheTtl
       : undefined;
   const blockingMcpConnect = resume && environment.MCP_CONNECTION_NONBLOCKING === undefined;
-  if (promptCacheTtl === undefined && !blockingMcpConnect) {
+  if (promptCacheTtl === undefined && !blockingMcpConnect && readoutFeed === undefined) {
     return environment;
   }
   return {
     ...environment,
     ...(promptCacheTtl === undefined ? {} : { CLAUDE_CODE_PROMPT_CACHE_TTL: promptCacheTtl }),
     ...(blockingMcpConnect ? { MCP_CONNECTION_NONBLOCKING: "0" } : {}),
+    ...readoutFeedEnvironment(readoutFeed),
   };
 }
 
@@ -2936,6 +2943,8 @@ export const CLAUDE_READ_ONLY_LATHE_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__lathe__html_render",
   "mcp__lathe__send_to_user",
   "mcp__lathe__lathe_submit_output",
+  // Fork: readouts.
+  "mcp__lathe__readout",
 ];
 
 // The name this adapter registers Lathe's MCP server under, and so the one Claude gives for it.
@@ -14619,6 +14628,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 ? yield* resolveSubagentPromptCacheTtl(turnInput.runtimePolicy.cwd)
                 : undefined,
               shouldResume,
+              mcpSession?.readoutFeed,
             ),
             tools: queryPolicy.tools ?? CLAUDE_CODE_PRESET_TOOLS,
             ...(mcpOverrides.allowedTools === undefined

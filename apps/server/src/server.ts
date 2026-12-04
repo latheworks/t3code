@@ -89,6 +89,11 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as SourceControlBuiltInDrivers from "./sourceControl/builtInDrivers.ts";
 import * as DocumentComments from "./fork/DocumentComments.ts";
+// Fork: readouts.
+import * as ReadoutFeed from "./fork/readout/ReadoutFeed.ts";
+import * as ReadoutFeedRoute from "./fork/readout/ReadoutFeedRoute.ts";
+import * as ReadoutHub from "./fork/readout/ReadoutHub.ts";
+import * as ReadoutRuns from "./fork/readout/ReadoutRuns.ts";
 // Fork: roadmap.
 import * as RoadmapService from "./fork/roadmap/RoadmapService.ts";
 import * as RoadmapTurnContext from "./fork/roadmap/RoadmapTurnContext.ts";
@@ -725,6 +730,10 @@ const layerForkServices = Layer.mergeAll(
   // environment is linked to one, and idles otherwise.
   layerRoadmapService,
   RoadmapLinkOutbox.layerWorker.pipe(Layer.provide(layerRoadmapService)),
+  // Fork: readouts. One hub for socket viewers and the MCP tool.
+  ReadoutHub.layer.pipe(
+    Layer.provide(ReadoutRuns.layer.pipe(Layer.provide(RuntimeLayer.layerEventSink))),
+  ),
   ProjectSyncService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
@@ -1011,6 +1020,8 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerDesktopReadinessProofRoute,
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
+    // Fork: readouts.
+    ReadoutFeedRoute.layer,
     GuestHttp.layer,
     LinkThreadHttp.layer,
     DeviceHubProxy.layer,
@@ -1537,6 +1548,8 @@ const layerMakeServer = Layer.unwrap(
       Layer.provideMerge(
         McpSessionRegistry.layer.pipe(
           Layer.provide(ServerEnvironment.layer.pipe(Layer.provide(ServerSecretStore.layer))),
+          // Fork: readouts. Merged so the feed route verifies what the registry issues.
+          Layer.provideMerge(ReadoutFeed.layer.pipe(Layer.provide(ServerSecretStore.layer))),
         ),
       ),
       Layer.provide(layerActivation),
