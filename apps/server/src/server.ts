@@ -92,6 +92,8 @@ import * as DocumentComments from "./fork/DocumentComments.ts";
 // Fork: readouts.
 import * as ReadoutFeed from "./fork/readout/ReadoutFeed.ts";
 import * as ReadoutFeedRoute from "./fork/readout/ReadoutFeedRoute.ts";
+import * as CommandActivity from "./fork/readout/CommandActivity.ts";
+import * as CommandReadouts from "./fork/readout/CommandReadouts.ts";
 import * as ReadoutHub from "./fork/readout/ReadoutHub.ts";
 import * as ReadoutRuns from "./fork/readout/ReadoutRuns.ts";
 // Fork: roadmap.
@@ -730,9 +732,14 @@ const layerForkServices = Layer.mergeAll(
   // environment is linked to one, and idles otherwise.
   layerRoadmapService,
   RoadmapLinkOutbox.layerWorker.pipe(Layer.provide(layerRoadmapService)),
-  // Fork: readouts. One hub for socket viewers and the MCP tool.
-  ReadoutHub.layer.pipe(
-    Layer.provide(ReadoutRuns.layer.pipe(Layer.provide(RuntimeLayer.layerEventSink))),
+  // Fork: readouts. One hub for socket viewers, the MCP tool, and commands' own progress.
+  CommandReadouts.layer.pipe(
+    Layer.provideMerge(
+      ReadoutHub.layer.pipe(
+        Layer.provide(ReadoutRuns.layer.pipe(Layer.provide(RuntimeLayer.layerEventSink))),
+      ),
+    ),
+    Layer.provide(CommandActivity.layer),
   ),
   ProjectSyncService.layer.pipe(
     Layer.provide(

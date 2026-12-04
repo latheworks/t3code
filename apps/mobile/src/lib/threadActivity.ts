@@ -515,6 +515,13 @@ export function isLinkRequestActivityGroup(entry: ThreadFeedActivityGroup): bool
   );
 }
 
+/** Fork: readouts. A settled readout is prominent, so it always sits alone in its group. */
+export function isReadoutActivityGroup(entry: ThreadFeedActivityGroup): boolean {
+  return (
+    entry.activities.length === 1 && entry.activities[0]?.projectedItem.item.type === "readout"
+  );
+}
+
 function isUserInputActivityGroup(entry: ThreadFeedActivityGroup): boolean {
   return entry.activities.some((activity) => activity.workEntry.questionAnswer !== undefined);
 }
@@ -559,7 +566,9 @@ function itemIsProminent(item: OrchestrationV2TurnItem): boolean {
     item.type === "secret_request" ||
     item.type === "feedback_request" ||
     item.type === "handoff_request" ||
-    item.type === "link_request"
+    item.type === "link_request" ||
+    // Fork: readouts.
+    item.type === "readout"
   );
 }
 

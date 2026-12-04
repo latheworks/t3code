@@ -166,6 +166,36 @@ describe("ReadoutHub", () => {
       yield* hub.update(THREAD, { id: "r0", detail: "still here" });
     }));
 
+  test("a readout shown only while live leaves without being written", () =>
+    Effect.gen(function* () {
+      const hub = yield* ReadoutHub.ReadoutHub;
+      const fake = yield* Fake;
+      const frames = yield* subscribeFrames(THREAD);
+      yield* Queue.take(frames);
+
+      yield* hub.update(THREAD, { id: "cmd-a", progress: { value: 1 } }, { ephemeral: true });
+      yield* hub.update(THREAD, { id: "cmd-b", progress: { value: 1 } }, { ephemeral: true });
+      yield* hub.update(THREAD, { id: "tests" });
+      yield* nextFrame(frames);
+
+      yield* hub.discard(THREAD, "cmd-a");
+      yield* hub.discard(THREAD, "never-shown");
+      assert.deepStrictEqual(yield* nextFrame(frames), {
+        kind: "patch",
+        upserts: [],
+        removed: ["cmd-a"],
+      });
+
+      yield* Deferred.succeed(fake.runEnded, undefined);
+      yield* TestClock.adjust("1 millis");
+      assert.deepStrictEqual(
+        (yield* Ref.get(fake.recorded)).map((record) => record.readout.id),
+        ["tests"],
+      );
+      const patch = yield* nextFrame(frames);
+      assert.sameMembers(patch.kind === "patch" ? [...patch.removed] : [], ["cmd-b", "tests"]);
+    }));
+
   test("viewers see only their own thread's readouts", () =>
     Effect.gen(function* () {
       const hub = yield* ReadoutHub.ReadoutHub;

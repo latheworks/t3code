@@ -60,7 +60,12 @@ export function buildCodexAdditionalContext(
     ),
     lathe_runtime: {
       kind: "application",
-      value: buildRuntimeInstructions({ harness: "Codex", ...runtime }),
+      // Fork: readouts. Codex streams command output, which Lathe reads progress from.
+      value: buildRuntimeInstructions({
+        harness: "Codex",
+        commandOutputReadouts: true,
+        ...runtime,
+      }),
     },
     ...(tools ? { lathe_tools: { kind: "application", value: tools } } : {}),
   };

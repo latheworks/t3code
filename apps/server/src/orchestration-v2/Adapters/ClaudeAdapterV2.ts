@@ -2800,6 +2800,8 @@ export function makeClaudeQueryOptions(input: {
       append: [
         buildRuntimeInstructions({
           harness: "Claude Code",
+          // Fork: readouts. Claude Code streams command output, which Lathe reads progress from.
+          commandOutputReadouts: true,
           agentFeedback,
           threadHistory: input.threadHistory,
           runtimePolicy: { cwd: input.cwd, workspace: input.workspace },

@@ -81,6 +81,8 @@ import {
   mergeRestartCancelledBackgroundWork,
 } from "./RestartBackgroundNote.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
+// Fork: readouts.
+import * as CommandActivity from "../fork/readout/CommandActivity.ts";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
@@ -481,6 +483,8 @@ export const layerWithOptions = (
 ): Layer.Layer<
   ProviderSessionManagerV2,
   never,
+  // Fork: readouts.
+  | CommandActivity.CommandActivity
   | CommandOutputHub.CommandOutputHub
   | EventSink.EventSinkV2
   | FileSystem.FileSystem
@@ -531,6 +535,8 @@ export const layerWithOptions = (
       });
       const eventSink = yield* EventSink.EventSinkV2;
       const commandOutput = yield* CommandOutputHub.CommandOutputHub;
+      // Fork: readouts.
+      const commandActivity = yield* CommandActivity.CommandActivity;
       const promptSuggestionStore = yield* SubscriptionRef.make<
         ReadonlyMap<ThreadId, NonNullable<OrchestrationV2PromptSuggestion>>
       >(new Map());
@@ -3283,7 +3289,17 @@ export const layerWithOptions = (
             if (shutdownSignal.received) return Effect.void;
             // Live output bypasses persistence and subscribers so floods cannot delay domain events.
             if (nativeEvent.type === "command_output.delta") {
-              return commandOutput.append(nativeEvent);
+              return commandOutput.append(nativeEvent).pipe(
+                // Fork: readouts.
+                Effect.andThen(
+                  commandActivity.publish({
+                    kind: "output",
+                    threadId: nativeEvent.threadId,
+                    itemId: nativeEvent.itemId,
+                    chunk: nativeEvent.chunk,
+                  }),
+                ),
+              );
             }
             // A query process can exit under a live session, after the run's last event.
             if (nativeEvent.type === "background_work.lost") {
@@ -3332,6 +3348,17 @@ export const layerWithOptions = (
                     itemId: event.turnItem.id,
                   })
                 : Effect.void;
+            // Fork: readouts.
+            const announceCommand =
+              event.type === "turn_item.updated" && event.turnItem.type === "command_execution"
+                ? commandActivity.publish({
+                    kind: "command",
+                    threadId: event.turnItem.threadId,
+                    itemId: event.turnItem.id,
+                    input: event.turnItem.input,
+                    active: isOrchestrationV2WorkActive(event.turnItem.status),
+                  })
+                : Effect.void;
             // Metadata can change while idle without extending the runtime's lifetime.
             const metadataOnly =
               event.type === "provider_session.updated" &&
@@ -3353,6 +3380,8 @@ export const layerWithOptions = (
                   : touchActivity(entry.runtime.providerSessionId, { providerActivity: true }),
             ).pipe(
               Effect.andThen(armRetryStall),
+              // Fork: readouts.
+              Effect.andThen(announceCommand),
               Effect.andThen(
                 event.type === "provider_session.updated"
                   ? persistProviderSessionUpdate(entry, event)

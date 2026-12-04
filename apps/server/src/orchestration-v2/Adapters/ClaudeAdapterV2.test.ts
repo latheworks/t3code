@@ -1052,6 +1052,8 @@ describe("ClaudeAdapterV2 native protocol logging", () => {
     assert.equal(systemPrompt.preset, "claude_code");
     assert.include(systemPrompt.append ?? "", "Use `delegate_task`");
     assert.include(systemPrompt.append ?? "", "call `lathe_background_wait`");
+    // Fork: readouts. Claude streams its commands' output, so long ones show progress unasked.
+    assert.include(systemPrompt.append ?? "", "shows live progress from its output by itself");
     assert.notInclude(systemPrompt.append ?? "", "## Lathe devices");
     const logged = ClaudeAdapterV2.loggedClaudeQueryOptions(options);
     assert.equal(logged.hasMcpServers, true);

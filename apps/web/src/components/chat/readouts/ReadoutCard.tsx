@@ -7,24 +7,25 @@ import type {
   ReadoutStat,
 } from "@lathe/contracts";
 import { nextReadoutPace, type ReadoutPace } from "@lathe/shared/readout";
-import { useGT, useMessages } from "gt-react";
-import { CheckIcon, SquareIcon, XIcon } from "lucide-react";
-import { memo, useId, useState } from "react";
-
-import { cn } from "~/lib/utils";
-import { tickTextContent } from "~/lib/tickTextContent";
-import { observeVisibleAnimation } from "~/lib/visibleAnimation";
-
 import {
   formatReadoutNumber,
   formatReadoutValue,
-  READOUT_TONE_TEXT_CLASS,
   readoutBarScales,
   readoutClock,
   readoutProgressFraction,
   readoutSparkPaths,
   settledReadoutSummary,
-} from "./ReadoutCard.logic";
+} from "@lathe/shared/readoutCopy";
+import { useGT, useMessages } from "gt-react";
+import { CheckIcon, SquareIcon, XIcon } from "lucide-react";
+import { memo, useId, useState } from "react";
+
+import { m } from "~/i18n/messages";
+import { cn } from "~/lib/utils";
+import { tickTextContent } from "~/lib/tickTextContent";
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
+
+import { READOUT_TONE_TEXT_CLASS } from "./ReadoutCard.logic";
 
 const SPARK_WIDTH = 400;
 const SPARK_HEIGHT = 44;
@@ -169,7 +170,7 @@ function LiveReadoutCard({
       <div className="flex min-w-0 items-center gap-2.5 leading-5">
         <span
           ref={tickQuiet(
-            (nowMs) => readoutClock(readout, pace, serverNow(environmentId, nowMs)).quiet,
+            (nowMs) => readoutClock(readout, pace, serverNow(environmentId, nowMs), m).quiet,
           )}
           className="relative size-2 flex-none rounded-full bg-primary data-quiet:bg-muted-foreground data-quiet:opacity-50"
         >
@@ -205,7 +206,7 @@ function LiveReadoutCard({
             className="text-muted-foreground"
             ref={tickTextContent(
               (nowMs) =>
-                clockPrefix + readoutClock(readout, pace, serverNow(environmentId, nowMs)).text,
+                clockPrefix + readoutClock(readout, pace, serverNow(environmentId, nowMs), m).text,
               true,
             )}
           />

@@ -279,6 +279,8 @@ export interface ReadoutReporter {
   /** Reads one output line; true when the readout's fields changed. */
   readonly line: (text: string) => boolean;
   readonly fields: () => ReadoutReporterFields;
+  /** True once a test runner has claimed the output. */
+  readonly recognized: () => boolean;
 }
 
 export function createReadoutReporter(): ReadoutReporter {
@@ -297,5 +299,6 @@ export function createReadoutReporter(): ReadoutReporter {
       return true;
     },
     fields: () => runner?.fields() ?? (latest === undefined ? {} : { detail: latest }),
+    recognized: () => runner !== undefined,
   };
 }

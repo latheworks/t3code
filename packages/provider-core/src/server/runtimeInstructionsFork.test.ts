@@ -43,6 +43,19 @@ describe("buildRuntimeInstructions fork blocks", () => {
     expect(history.indexOf("</readouts>")).toBeLessThan(history.indexOf("<thread_history>"));
   });
 
+  it("lets agents whose command output streams run long commands plainly", () => {
+    const streamed = buildRuntimeInstructions({ harness: "Codex", commandOutputReadouts: true });
+    expect(streamed).toContain("shows live progress from its output by itself");
+    expect(streamed).toContain(
+      "only when it runs in the background or its final counts should stay in the thread",
+    );
+    expect(streamed).toContain("Skip both for quick work.");
+    // Elsewhere nothing reads command output, so the wrapper stays the way to show progress.
+    const plain = buildRuntimeInstructions({ harness: "Kiro" });
+    expect(plain).toContain("To follow one long command, such as a test suite, run it as");
+    expect(plain).not.toContain("by itself");
+  });
+
   it("omits the thread history block without the capability", () => {
     const instructions = buildRuntimeInstructions({ harness: "Codex" });
     expect(instructions).not.toContain("<thread_history>");

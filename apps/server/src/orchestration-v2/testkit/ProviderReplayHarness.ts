@@ -1,4 +1,6 @@
 import * as OtelEnvironment from "@lathe/shared/otelEnvironment";
+// Fork: readouts.
+import * as CommandActivity from "../../fork/readout/CommandActivity.ts";
 import { DEFAULT_SIGNAL_EXPORT } from "@lathe/shared/observability";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -450,6 +452,8 @@ export function layerWithRegistry<Error>(
     Layer.provide(
       Layer.mergeAll(
         layerCommandOutputHubProvided,
+        // Fork: readouts. Nothing listens in replays.
+        CommandActivity.layer,
         layerProvidedRegistry,
         layerEventSinkProvided,
         IdAllocator.layer,

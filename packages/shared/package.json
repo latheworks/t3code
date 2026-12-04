@@ -683,6 +683,10 @@
       "types": "./src/readout.ts",
       "import": "./src/readout.ts"
     },
+    "./readoutCopy": {
+      "types": "./src/readoutCopy.ts",
+      "import": "./src/readoutCopy.ts"
+    },
     "./atomicWrite": {
       "types": "./src/atomicWrite.ts",
       "import": "./src/atomicWrite.ts"

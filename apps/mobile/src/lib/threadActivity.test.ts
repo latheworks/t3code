@@ -30,6 +30,7 @@ import {
   type ThreadFeedCache,
   type ThreadFeedEntry,
   type ThreadFeedLatestRun,
+  isReadoutActivityGroup,
   snoozeReminderNotice,
 } from "./threadActivity";
 
@@ -850,6 +851,42 @@ describe("buildThreadFeed", () => {
       reminder: "Check the deploy",
       snoozedAt: "2026-06-19T20:00:00.000Z",
     });
+  });
+
+  // Fork: readouts. A settled readout is a card of its own that a settled turn's fold leaves in view.
+  it("keeps a settled readout as its own card through the turn fold", () => {
+    const readout = {
+      ...base("item-readout", "2026-06-20T00:00:02.500Z", 2),
+      type: "readout" as const,
+      readout: {
+        id: "tests",
+        title: "Tests",
+        state: "done" as const,
+        startedAt: "2026-06-20T00:00:01.000Z",
+        updatedAt: "2026-06-20T00:00:02.500Z",
+        progress: { value: 10, max: 10, unit: "tests" },
+      },
+    };
+    const presented = deriveThreadFeedPresentation(
+      buildThreadFeed([
+        projected(userMessage(), 0),
+        projected(command(), 1),
+        projected(readout, 2),
+        projected(assistantMessage(), 3),
+      ]),
+      {
+        runId,
+        status: "completed",
+        startedAt: "2026-06-20T00:00:01.000Z",
+        completedAt: "2026-06-20T00:00:04.000Z",
+      },
+      new Set(),
+    );
+    const cards = presented.filter(
+      (entry) => entry.type === "activity-group" && isReadoutActivityGroup(entry),
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({ activities: [{ summary: "Tests" }] });
   });
 
   it("preserves authoritative V2 order instead of sorting reconstructed collections", () => {

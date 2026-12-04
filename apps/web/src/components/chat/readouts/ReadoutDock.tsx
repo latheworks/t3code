@@ -1,4 +1,9 @@
 import type { Readout, ScopedThreadRef } from "@lathe/contracts";
+import {
+  readoutPillNumbers,
+  readoutProgressFraction,
+  readoutSparkPaths,
+} from "@lathe/shared/readoutCopy";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
@@ -8,11 +13,6 @@ import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useThreadReadouts } from "~/state/readouts";
 
 import { ReadoutCard } from "./ReadoutCard";
-import {
-  formatReadoutNumber,
-  readoutProgressFraction,
-  readoutSparkPaths,
-} from "./ReadoutCard.logic";
 
 const READOUT_DOCK_COLLAPSED_KEY = "lathe:readouts:dock-collapsed";
 const RING_RADIUS = 7;
@@ -57,21 +57,8 @@ function PillGlyph({ readout }: { readout: Readout }) {
   return <span aria-hidden className="mx-1 size-2 shrink-0 rounded-full bg-primary" />;
 }
 
-function pillNumbers(readout: Readout): string | null {
-  const { progress, spark } = readout;
-  if (progress !== undefined) {
-    const value = formatReadoutNumber(progress.value);
-    return progress.max === undefined
-      ? [value, progress.unit].filter(Boolean).join(" ")
-      : `${value} / ${formatReadoutNumber(progress.max)}`;
-  }
-  const last = spark?.values.at(-1);
-  if (last === undefined) return null;
-  return [formatReadoutNumber(last), spark?.unit].filter(Boolean).join(" ");
-}
-
 const ReadoutPill = memo(function ReadoutPill({ readout }: { readout: Readout }) {
-  const numbers = pillNumbers(readout);
+  const numbers = readoutPillNumbers(readout);
   return (
     <span className="flex shrink-0 items-center gap-2 rounded-full border border-border/70 bg-card py-1 ps-1.5 pe-3 text-xs leading-4 font-medium whitespace-nowrap text-foreground">
       <PillGlyph readout={readout} />
